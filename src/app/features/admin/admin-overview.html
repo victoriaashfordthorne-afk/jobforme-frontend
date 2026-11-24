@@ -1,0 +1,84 @@
+<ng-container *transloco="let t">
+  <app-page-header eyebrowKey="shell.space.admin" titleKey="aover.title" subtitleKey="aover.sub">
+    <a routerLink="/admin/statistics" class="btn btn-outline"><app-icon name="trending-up" [size]="18" /> {{ t('nav.a.statistics') }}</a>
+  </app-page-header>
+
+  <app-data-view [status]="data.status()" [errorKey]="data.error()?.messageKey" (retry)="data.reload()" skeleton="stat" [count]="6">
+    @if (k(); as k) {
+      <div class="stats-row">
+        <app-stat icon="users" [value]="(k.users | num)" labelKey="aover.users" hintKey="aover.usersHint" [hintParams]="{ n: k.suspended }" />
+        <app-stat icon="badge-check" [value]="(k.providers | num)" labelKey="aover.providers" />
+        <app-stat icon="briefcase" [value]="(k.activeJobs | num)" labelKey="aover.activeJobs" hintKey="aover.filledHint" [hintParams]="{ n: k.filledJobs }" />
+        <app-stat icon="wallet" [value]="(k.revenue | fcfa)" labelKey="aover.revenue" [accent]="true" />
+        <app-stat icon="coins" [value]="(k.creditsSold | num)" labelKey="aover.creditsSold" />
+      </div>
+
+      <div class="dash-grid two">
+        <div class="stack">
+          <section class="card card-pad">
+            <div class="card-head">
+              <h2 class="card-title">{{ t('aover.toHandle') }}</h2>
+            </div>
+            <ul class="todo">
+              <li><a routerLink="/admin/refunds"><app-icon name="refresh" [size]="20" /><span>{{ t('aover.pendingRefunds') }}</span><strong>{{ k.pendingRefunds }}</strong></a></li>
+              <li><a routerLink="/admin/refunds"><app-icon name="check-circle" [size]="20" /><span>{{ t('aover.approvedRefunds') }}</span><strong>{{ k.approvedRefunds }}</strong></a></li>
+              <li><a routerLink="/admin/notifications"><app-icon name="smartphone" [size]="20" /><span>{{ t('aover.pendingPhones') }}</span><strong>{{ k.pendingPhones }}</strong></a></li>
+              <li><a routerLink="/admin/payments"><app-icon name="clock" [size]="20" /><span>{{ t('aover.pendingPayments') }}</span><strong>{{ k.pendingPayments }}</strong></a></li>
+            </ul>
+          </section>
+
+          <section class="card card-pad">
+            <div class="card-head">
+              <h2 class="card-title">{{ t('aover.latestPayments') }}</h2>
+              <a routerLink="/admin/payments" class="see">{{ t('dash.seeAll') }} <app-icon name="arrow-right" [size]="15" /></a>
+            </div>
+            @if (recentPayments().length) {
+              <div class="table-wrap">
+                <table class="table">
+                  <caption class="sr-only">{{ t('aover.latestPayments') }}</caption>
+                  <thead><tr><th scope="col">{{ t('apay.col.ref') }}</th><th scope="col">{{ t('credits.operator') }}</th><th scope="col">{{ t('credits.col.amount') }}</th><th scope="col">{{ t('ausers.status') }}</th><th scope="col">{{ t('credits.col.date') }}</th></tr></thead>
+                  <tbody>
+                    @for (p of recentPayments(); track p.id) {
+                      <tr><td class="mono">{{ p.transactionReference }}</td><td class="nowrap">{{ t('paymentMethod.' + p.paymentMethod) }}</td><td class="nowrap">{{ p.amount | fcfa }}</td><td><app-status [value]="p.paymentStatus" group="paymentStatus" /></td><td class="nowrap">{{ p.createdAt | ago }}</td></tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+            } @else { <p class="muted small">{{ t('apay.empty') }}</p> }
+          </section>
+        </div>
+
+        <aside class="stack">
+          <section class="card card-pad">
+            <div class="card-head">
+              <h2 class="card-title">{{ t('aover.newUsers') }}</h2>
+              <a routerLink="/admin/users" class="see">{{ t('dash.seeAll') }} <app-icon name="arrow-right" [size]="15" /></a>
+            </div>
+            <ul class="plain">
+              @for (u of recentUsers(); track u.id) {
+                <li class="line">
+                  <app-avatar [name]="u.fullName" [photo]="u.profilePhoto" [size]="34" />
+                  <a [routerLink]="['/admin/users', u.id]" class="grow"><strong class="cell-strong small">{{ u.fullName }}</strong><small class="muted d">{{ u.createdAt | ago }}</small></a>
+                  <app-status [value]="u.accountStatus" group="accountStatus" />
+                </li>
+              }
+            </ul>
+          </section>
+          <section class="card card-pad">
+            <div class="card-head">
+              <h2 class="card-title">{{ t('nav.a.audit') }}</h2>
+              <a routerLink="/admin/audit-logs" class="see">{{ t('dash.seeAll') }} <app-icon name="arrow-right" [size]="15" /></a>
+            </div>
+            @if (recentAudit().length) {
+              <ul class="plain">
+                @for (l of recentAudit(); track l.id) {
+                  <li class="line"><span class="ic-sq"><app-icon name="file-text" [size]="16" /></span><div class="grow"><p class="small"><strong>{{ l.action }}</strong> — {{ l.description }}</p><small class="muted">{{ l.admin.fullName }} · {{ l.createdAt | ago }}</small></div></li>
+                }
+              </ul>
+            } @else { <p class="muted small">{{ t('aaudit.empty') }}</p> }
+          </section>
+        </aside>
+      </div>
+    }
+  </app-data-view>
+</ng-container>

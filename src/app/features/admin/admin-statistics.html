@@ -1,0 +1,93 @@
+<ng-container *transloco="let t">
+  <app-page-header eyebrowKey="shell.space.admin" titleKey="astats.title" subtitleKey="astats.sub">
+    <div class="period" role="group" [attr.aria-label]="t('astats.period')">
+      @for (r of ranges; track r) {
+        <button type="button" [attr.aria-pressed]="range() === r" (click)="range.set(r)">{{ r ? t('astats.days', { count: r }) : t('astats.all') }}</button>
+      }
+    </div>
+  </app-page-header>
+
+  <app-data-view [status]="data.status()" [errorKey]="data.error()?.messageKey" (retry)="data.reload()" skeleton="stat" [count]="5">
+    @if (s(); as s) {
+      <div class="stats-row">
+        <app-stat icon="users" [value]="(s.newUsers | num)" labelKey="astats.newUsers" />
+        <app-stat icon="briefcase" [value]="(s.newJobs | num)" labelKey="astats.newJobs" />
+        <app-stat icon="handshake" [value]="s.fillRate + ' %'" labelKey="astats.fillRate" />
+        <app-stat icon="wallet" [value]="(s.revenueTotal | fcfa)" labelKey="astats.revenue" [accent]="true" />
+        <app-stat icon="coins" [value]="(s.creditsSold | num)" labelKey="astats.creditsSold" />
+      </div>
+
+      <div class="dash-grid two">
+        <section class="card card-pad" aria-labelledby="rev-title">
+          <div class="card-head"><h2 id="rev-title" class="card-title">{{ t('astats.revenueByMonth') }}</h2><span class="amount">{{ s.revenueTotal | fcfa }}</span></div>
+          @if (s.revenue.length) {
+            <div class="chart-wrap">
+              <div class="bars" role="img" [attr.aria-label]="t('astats.revenueAria', { total: (s.revenueTotal | fcfa) })">
+                @for (tick of [0.5, 1]; track tick) {
+                  <div class="gridline" [style.bottom.%]="tick * 100"><span>{{ (s.maxRev * tick) | num }}</span></div>
+                }
+                @for (b of s.revenue; track b.m; let i = $index) {
+                  <button type="button" class="bar-hit" (mouseenter)="hovered.set(i)" (mouseleave)="hovered.set(null)" (focus)="hovered.set(i)" (blur)="hovered.set(null)"
+                          [attr.aria-label]="(monthLabel(b.m) | day) + ' : ' + (b.amount | fcfa)">
+                    <span class="bar" [style.height.%]="b.pct"></span>
+                    @if (hovered() === i) { <span class="tip"><strong>{{ b.amount | fcfa }}</strong><br />{{ b.m }}</span> }
+                  </button>
+                }
+              </div>
+              <div class="x-axis"><span>{{ s.revenue[0].m }}</span><span>{{ s.revenue[s.revenue.length - 1].m }}</span></div>
+            </div>
+            <details class="data-table">
+              <summary>{{ t('astats.viewData') }}</summary>
+              <div class="table-wrap"><table class="table"><thead><tr><th scope="col">{{ t('astats.month') }}</th><th scope="col">{{ t('credits.col.amount') }}</th></tr></thead>
+                <tbody>@for (b of s.revenue; track b.m) { <tr><td>{{ b.m }}</td><td>{{ b.amount | fcfa }}</td></tr> }</tbody></table></div>
+            </details>
+          } @else { <p class="muted">{{ t('astats.noRevenue') }}</p> }
+        </section>
+
+        <section class="card card-pad">
+          <h2 class="card-title">{{ t('astats.usersByRole') }}</h2>
+          <ul class="hbars">
+            @for (r of s.usersByRole; track r.key) {
+              <li class="hbar"><span class="lab">{{ t('role.' + r.key) }}</span><span class="track" aria-hidden="true"><span class="fill" [style.width.%]="r.pct"></span></span><span class="v">{{ r.n }}</span></li>
+            }
+          </ul>
+          <p class="hint" style="margin-top:12px">{{ t('astats.providersActive', { n: s.providersActive }) }}</p>
+        </section>
+      </div>
+
+      <div class="dash-grid two" style="margin-top:20px">
+        <section class="card card-pad">
+          <h2 class="card-title">{{ t('astats.jobsByCategory') }}</h2>
+          <ul class="hbars">
+            @for (r of s.jobsByCategory; track r.key) {
+              <li class="hbar"><span class="lab">{{ t('category.' + r.key) }}</span><span class="track" aria-hidden="true"><span class="fill" [style.width.%]="r.pct"></span></span><span class="v">{{ r.n }}</span></li>
+            }
+          </ul>
+        </section>
+        <div class="stack">
+          <section class="card card-pad">
+            <h2 class="card-title">{{ t('astats.jobsByStatus') }}</h2>
+            <ul class="hbars">
+              @for (r of s.jobsByStatus; track r.key) {
+                <li class="hbar"><span class="lab">{{ t('jobStatus.' + r.key) }}</span><span class="track" aria-hidden="true"><span class="fill" [style.width.%]="r.pct"></span></span><span class="v">{{ r.n }}</span></li>
+              }
+            </ul>
+          </section>
+          <section class="card card-pad">
+            <h2 class="card-title">{{ t('astats.payments') }}</h2>
+            <ul class="hbars">
+              @for (r of s.paymentsByStatus; track r.key) {
+                <li class="hbar"><span class="lab"><app-icon [name]="r.key === 'SUCCESSFUL' ? 'check-circle' : r.key === 'PENDING' ? 'clock' : r.key === 'REFUNDED' ? 'refresh' : 'alert'" [size]="15" /> {{ t('paymentStatus.' + r.key) }}</span><span class="track" aria-hidden="true"><span class="fill" [style.width.%]="r.pct"></span></span><span class="v">{{ r.n }}</span></li>
+              }
+            </ul>
+            <ul class="hbars" style="margin-top:16px">
+              @for (r of s.paymentsByMethod; track r.key) {
+                <li class="hbar"><span class="lab">{{ t('paymentMethod.' + r.key) }}</span><span class="track" aria-hidden="true"><span class="fill" [style.width.%]="r.pct"></span></span><span class="v">{{ r.n }}</span></li>
+              }
+            </ul>
+          </section>
+        </div>
+      </div>
+    }
+  </app-data-view>
+</ng-container>

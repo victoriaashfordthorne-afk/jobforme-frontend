@@ -1,0 +1,60 @@
+<header class="hdr" *transloco="let t">
+  <div class="bar">
+    <a routerLink="/" class="brand" [attr.aria-label]="t('nav.homeAria')">
+      <img src="/images/brand/jobforme-logo.png" alt="JobForMe" width="256" height="72" />
+    </a>
+
+    <nav class="primary" [attr.aria-label]="t('nav.main')">
+      <ul>
+        @for (item of nav; track item.path) {
+          <li>
+            <a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.exact }"
+               ariaCurrentWhenActive="page">{{ t(item.key) }}</a>
+          </li>
+        }
+      </ul>
+    </nav>
+
+    <div class="actions">
+      @if (auth.isAuthenticated()) {
+        <a routerLink="/account/notifications" class="icon-btn bell" [attr.aria-label]="t('shell.notificationsAria', { count: session.unread() })">
+          <app-icon name="bell" [size]="22" [fill]="true" />
+          @if (session.unread()) { <span class="dot">{{ session.unread() }}</span> }
+        </a>
+      }
+      <span class="sep" aria-hidden="true"></span>
+      <app-lang-switch class="lang" />
+      @if (auth.isAuthenticated()) {
+        <a [routerLink]="auth.homeUrl()" class="btn btn-primary start">
+          <app-icon name="home" [size]="18" /> {{ t('nav.mySpace') }}
+        </a>
+      } @else {
+        <a routerLink="/login" class="btn btn-outline login">{{ t('nav.login') }}</a>
+        <a routerLink="/register" class="btn btn-primary start">{{ t('nav.getStarted') }} <app-icon name="arrow-right" [size]="18" /></a>
+      }
+      <button type="button" class="icon-btn burger" (click)="menuOpen.set(!menuOpen())"
+              [attr.aria-expanded]="menuOpen()" aria-controls="mobile-menu" [attr.aria-label]="t('nav.menu')">
+        <app-icon [name]="menuOpen() ? 'x' : 'menu'" [size]="24" />
+      </button>
+    </div>
+  </div>
+
+  @if (menuOpen()) {
+    <div id="mobile-menu" class="mobile">
+      <nav [attr.aria-label]="t('nav.main')">
+        @for (item of nav; track item.path) {
+          <a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: item.exact }" ariaCurrentWhenActive="page">{{ t(item.key) }}</a>
+        }
+      </nav>
+      <div class="m-actions">
+        <app-lang-switch />
+        @if (auth.isAuthenticated()) {
+          <a [routerLink]="auth.homeUrl()" class="btn btn-primary btn-block">{{ t('nav.mySpace') }}</a>
+        } @else {
+          <a routerLink="/login" class="btn btn-outline btn-block">{{ t('nav.login') }}</a>
+          <a routerLink="/register" class="btn btn-primary btn-block">{{ t('nav.getStarted') }} <app-icon name="arrow-right" [size]="18" /></a>
+        }
+      </div>
+    </div>
+  }
+</header>

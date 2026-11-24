@@ -1,0 +1,46 @@
+{
+  "fr": {
+    "notif": {
+      "title": "Notifications", "centreTitle": "Centre de notifications", "centreSub": "Toutes les informations liées à vos annonces, candidatures, missions et crédits.",
+      "markAll": "Tout marquer comme lu", "markRead": "Marquer comme lu", "all": "Toutes", "unread": "Non lues",
+      "noUnread": "Aucune notification non lue", "empty": "Aucune notification", "emptyText": "Vous serez informé ici de l’activité de votre compte.",
+      "emptyShort": "Aucune notification pour le moment.",
+      "channel": { "IN_APP": "Application", "SMS": "SMS" },
+      "delete": "Supprimer", "deleteTitle": "Supprimer cette notification ?", "deleteText": "Elle sera retirée de votre centre de notifications.",
+      "deletedToast": "Notification supprimée.", "allReadToast": "Toutes les notifications sont marquées comme lues."
+    },
+    "settings": {
+      "title": "Profil et paramètres", "sub": "Vos informations personnelles, votre numéro de téléphone et vos préférences.",
+      "profile": "Informations personnelles", "photo": "Lien de la photo de profil", "save": "Enregistrer", "savedToast": "Profil mis à jour.",
+      "phoneTitle": "Numéro de téléphone", "phoneText": "Numéro actuel : {phone}. Le nouveau numéro est vérifié par SMS puis validé par l’équipe JobForMe.",
+      "newPhone": "Nouveau numéro", "sendCode": "Recevoir un code", "codeSent": "Un code a été envoyé au nouveau numéro.",
+      "codeLabel": "Code reçu au {phone}", "phoneVerified": "Nouveau numéro vérifié. La demande est en cours de validation.",
+      "awaitingReview": "Le changement vers {phone} est en cours de validation.",
+      "language": "Langue", "languageText": "La langue de l’interface est enregistrée sur cet appareil.",
+      "security": "Sécurité", "securityText": "Pour protéger votre compte, déconnectez-vous lorsque vous utilisez un appareil partagé.",
+      "spaces": "Mes espaces"
+    }
+  },
+  "en": {
+    "notif": {
+      "title": "Notifications", "centreTitle": "Notification centre", "centreSub": "Everything about your jobs, applications and credits.",
+      "markAll": "Mark all as read", "markRead": "Mark as read", "all": "All", "unread": "Unread",
+      "noUnread": "No unread notifications", "empty": "No notifications", "emptyText": "Activity on your account will be shown here.",
+      "emptyShort": "No notifications yet.",
+      "channel": { "IN_APP": "In app", "SMS": "SMS" },
+      "delete": "Delete", "deleteTitle": "Delete this notification?", "deleteText": "It will be removed from your notification centre.",
+      "deletedToast": "Notification deleted.", "allReadToast": "All notifications marked as read."
+    },
+    "settings": {
+      "title": "Profile and settings", "sub": "Your personal details, phone number and preferences.",
+      "profile": "Personal details", "photo": "Profile photo link", "save": "Save", "savedToast": "Profile updated.",
+      "phoneTitle": "Phone number", "phoneText": "Current number: {phone}. A new number is verified by SMS, then approved by the JobForMe team.",
+      "newPhone": "New number", "sendCode": "Get a code", "codeSent": "A code has been sent to the new number.",
+      "codeLabel": "Code received on {phone}", "phoneVerified": "New number verified. The request is being reviewed.",
+      "awaitingReview": "The change to {phone} is being reviewed.",
+      "language": "Language", "languageText": "The interface language is saved on this device.",
+      "security": "Security", "securityText": "To protect your account, log out when you use a shared device.",
+      "spaces": "My workspaces"
+    }
+  }
+}

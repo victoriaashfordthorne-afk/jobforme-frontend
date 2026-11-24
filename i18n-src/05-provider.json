@@ -1,0 +1,146 @@
+{
+  "fr": {
+    "pdash": {
+      "sub": "Votre solde, vos candidatures et les annonces de votre quartier.", "findJobs": "Trouver des annonces",
+      "noProfileBadge": "Profil à créer",
+      "onboardTitle": "Proposez vos services sur JobForMe", "onboardText": "Créez votre profil prestataire (quartier et compétences), ajoutez une photo, puis activez-le pour recevoir vos crédits de bienvenue et postuler.",
+      "onboardCta": "Créer mon profil prestataire",
+      "activateTitle": "Activez votre profil prestataire", "activateText": "Complétez les éléments manquants et activez votre profil pour commencer à postuler.",
+      "activateCta": "Finaliser mon profil",
+      "kpi": { "sent": "Candidatures envoyées", "pending": "En attente de réponse", "accepted": "Candidatures acceptées" },
+      "recommended": "Annonces pour vous à {area}", "noRecommended": "Aucune nouvelle annonce ne correspond à votre quartier ou à vos compétences pour le moment.",
+      "myApplications": "Mes candidatures", "noAppsTitle": "Aucune candidature envoyée", "noAppsText": "Parcourez les annonces de votre quartier et postulez en quelques secondes.",
+      "creditRule": "Consulter les annonces est gratuit. Chaque candidature utilise 1 crédit.",
+      "noCredits": "Solde à 0 : rechargez pour postuler à nouveau.",
+      "creditHistory": "Historique des crédits", "noTransactions": "Aucun mouvement de crédits pour le moment."
+    },
+    "pprofile": {
+      "title": "Profil et portfolio", "createTitle": "Devenir prestataire",
+      "sub": "Les informations visibles par les clients et l’activation de votre profil.", "createSub": "Indiquez votre quartier et vos compétences pour créer votre profil prestataire.",
+      "formTitle": "Informations du profil", "area": "Quartier d’intervention", "skills": "Compétences", "skillsMax": "12 au maximum",
+      "skillRequired": "Choisissez au moins une compétence.", "save": "Enregistrer", "create": "Créer mon profil",
+      "portfolio": "Portfolio", "portfolioText": "Vos missions terminées apparaîtront ici automatiquement, avec la tâche réalisée, le client, la date et la note obtenue.",
+      "preview": "Aperçu public", "viewPublic": "Voir mon profil public",
+      "activation": "Activation", "chkPhoto": "Photo de profil", "chkArea": "Quartier renseigné", "chkSkills": "Au moins une compétence",
+      "photoUrl": "Lien de votre photo de profil", "photoHint": "Adresse https d’une image (par exemple une photo publiée sur votre site ou un réseau professionnel).",
+      "savePhoto": "Enregistrer la photo", "photoSaved": "Photo de profil enregistrée.",
+      "active": "Votre profil est actif : vous pouvez postuler aux annonces.", "suspended": "Votre profil est suspendu. Contactez l’assistance JobForMe.",
+      "activationText": "L’activation vous donne accès aux candidatures et vous offre des crédits de bienvenue.", "activate": "Activer mon profil",
+      "savedToast": "Profil mis à jour.", "createdToast": "Profil prestataire créé.", "activatedToast": "Profil activé. Vos crédits de bienvenue ont été ajoutés."
+    },
+    "papps": {
+      "title": "Mes candidatures", "sub": "Suivez la réponse des clients à vos candidatures.",
+      "col": { "customer": "Client", "sent": "Envoyée" }, "details": "Détails", "withdraw": "Retirer",
+      "withdrawTitle": "Retirer votre candidature ?", "withdrawText": "Votre candidature à « {title} » sera retirée. Le crédit utilisé n’est pas restitué.", "withdrawnToast": "Candidature retirée.",
+      "detailTitle": "Suivi de candidature", "detailSub": "Annonce publiée par {name}", "notFoundText": "Cette candidature n’existe pas ou ne vous appartient pas.",
+      "flow": "Étapes de la candidature", "stepSent": "Candidature envoyée", "stepReview": "Examen par le client", "stepDecision": "Décision du client",
+      "yourMessage": "Votre message", "viewJob": "Voir l’annonce",
+      "pendingTitle": "En attente de la décision", "pendingText": "Le client examine les candidatures. Vous serez informé de sa décision.",
+      "acceptedTitle": "Félicitations, vous êtes retenu", "acceptedText": "Le client a accepté votre candidature. Retrouvez la mission dans votre espace dès qu’elle est démarrée.",
+      "closedTitle": "Candidature terminée", "closedText": "Cette candidature n’a pas abouti. D’autres annonces vous attendent."
+    },
+    "pmissions": {
+      "title": "Mes missions", "sub": "Les annonces pour lesquelles vous avez été retenu et l’avancement des missions.",
+      "hint": "Le client vous communique le numéro de mission lorsqu’il la démarre.",
+      "emptyTitle": "Aucune mission pour le moment", "emptyText": "Vos missions apparaîtront ici dès qu’un client acceptera l’une de vos candidatures.",
+      "awaitingCustomer": "En attente du client"
+    },
+    "credits": {
+      "title": "Crédits et historique", "sub": "Votre solde, l’achat de packs par Mobile Money et l’historique de vos mouvements.",
+      "balance": "Solde de crédits", "short": "crédits", "topUp": "Recharger mes crédits",
+      "count": "{count, plural, one {# crédit} other {# crédits}}",
+      "word": "{count, plural, one {crédit} other {crédits}}",
+      "balanceAria": "Solde : {count, plural, one {# crédit} other {# crédits}}. Ouvrir la page crédits.",
+      "packs": "Packs de crédits", "choose": "Choisir", "selected": "Sélectionné", "noPacks": "Aucun pack n’est proposé pour le moment.",
+      "payTitle": "Paiement du pack « {name} »", "operator": "Opérateur", "momoNumber": "Numéro Mobile Money",
+      "payNote": "Aucun code secret ne vous sera demandé ici. Les crédits sont ajoutés dès que le paiement est confirmé.",
+      "payCta": "Payer {price}",
+      "confirmTitle": "Confirmer l’achat", "confirmText": "Pack « {name} » : {count, plural, one {# crédit} other {# crédits}} pour {price} FCFA, payé depuis le {phone}.", "confirmPay": "Confirmer",
+      "paymentCreated": "Demande de paiement enregistrée (réf. {ref}).", "statusIs": "Statut du paiement : {status}.",
+      "col": { "date": "Date", "type": "Type", "desc": "Détail", "amount": "Montant", "after": "Solde après" },
+      "payments": "Mes paiements", "checkStatus": "Actualiser", "noPayments": "Aucun paiement effectué depuis cet appareil.",
+      "pendingTitle": "Paiement en attente de confirmation", "pendingText": "Validez la demande sur votre téléphone. Le statut se met à jour dès la confirmation de l’opérateur.",
+      "refunds": "Remboursements", "noRefunds": "Aucune demande de remboursement.",
+      "refundPayment": "Paiement concerné", "refundReason": "Motif de la demande", "refundCta": "Demander un remboursement", "refundSent": "Demande de remboursement envoyée."
+    },
+    "reviews": {
+      "title": "Avis et notes", "sub": "Les évaluations liées à vos missions terminées.",
+      "givenCount": "Avis donnés", "givenAverage": "Note moyenne donnée",
+      "given": "Avis que vous avez donnés", "givenEmpty": "Vous n’avez pas encore évalué de mission.",
+      "received": "Avis reçus", "receivedText": "Les avis des clients sont consultables sur chaque mission terminée.",
+      "howTitle": "Comment fonctionnent les avis", "howText": "À la fin de chaque mission, le client et le prestataire se notent de 1 à 5 et peuvent laisser un commentaire. Chaque partie évalue une seule fois par mission."
+    }
+  },
+  "en": {
+    "pdash": {
+      "sub": "Your balance, your applications and the jobs in your neighbourhood.", "findJobs": "Find jobs",
+      "noProfileBadge": "Profile to create",
+      "onboardTitle": "Offer your services on JobForMe", "onboardText": "Create your provider profile (neighbourhood and skills), add a photo, then activate it to receive your welcome credits and start applying.",
+      "onboardCta": "Create my provider profile",
+      "activateTitle": "Activate your provider profile", "activateText": "Complete the missing details and activate your profile to start applying.",
+      "activateCta": "Finish my profile",
+      "kpi": { "sent": "Applications sent", "pending": "Awaiting a reply", "accepted": "Applications accepted" },
+      "recommended": "Jobs for you in {area}", "noRecommended": "No new jobs match your neighbourhood or skills right now.",
+      "myApplications": "My applications", "noAppsTitle": "No applications sent", "noAppsText": "Browse the jobs in your neighbourhood and apply in seconds.",
+      "creditRule": "Browsing jobs is free. Each application uses 1 credit.",
+      "noCredits": "Balance is 0: top up to apply again.",
+      "creditHistory": "Credit history", "noTransactions": "No credit movements yet."
+    },
+    "pprofile": {
+      "title": "Profile and portfolio", "createTitle": "Become a provider",
+      "sub": "The details customers see and the activation of your profile.", "createSub": "Add your neighbourhood and skills to create your provider profile.",
+      "formTitle": "Profile details", "area": "Neighbourhood you work in", "skills": "Skills", "skillsMax": "up to 12",
+      "skillRequired": "Choose at least one skill.", "save": "Save", "create": "Create my profile",
+      "portfolio": "Portfolio", "portfolioText": "Your completed jobs will appear here automatically, with the task, the customer, the date and the rating received.",
+      "preview": "Public preview", "viewPublic": "View my public profile",
+      "activation": "Activation", "chkPhoto": "Profile photo", "chkArea": "Neighbourhood added", "chkSkills": "At least one skill",
+      "photoUrl": "Link to your profile photo", "photoHint": "An https address of an image (for example a photo on your website or a professional network).",
+      "savePhoto": "Save photo", "photoSaved": "Profile photo saved.",
+      "active": "Your profile is active: you can apply for jobs.", "suspended": "Your profile is suspended. Please contact JobForMe support.",
+      "activationText": "Activation lets you apply for jobs and gives you welcome credits.", "activate": "Activate my profile",
+      "savedToast": "Profile updated.", "createdToast": "Provider profile created.", "activatedToast": "Profile activated. Your welcome credits have been added."
+    },
+    "papps": {
+      "title": "My applications", "sub": "Follow customers’ replies to your applications.",
+      "col": { "customer": "Customer", "sent": "Sent" }, "details": "Details", "withdraw": "Withdraw",
+      "withdrawTitle": "Withdraw your application?", "withdrawText": "Your application for “{title}” will be withdrawn. The credit used is not returned.", "withdrawnToast": "Application withdrawn.",
+      "detailTitle": "Application tracking", "detailSub": "Job posted by {name}", "notFoundText": "This application doesn’t exist or isn’t yours.",
+      "flow": "Application steps", "stepSent": "Application sent", "stepReview": "Customer review", "stepDecision": "Customer decision",
+      "yourMessage": "Your message", "viewJob": "View the job",
+      "pendingTitle": "Waiting for a decision", "pendingText": "The customer is reviewing applications. You’ll be told their decision.",
+      "acceptedTitle": "Congratulations, you’ve been hired", "acceptedText": "The customer accepted your application. You’ll find the job in your dashboard once it’s started.",
+      "closedTitle": "Application closed", "closedText": "This application didn’t go ahead. More jobs are waiting for you."
+    },
+    "pmissions": {
+      "title": "My jobs in progress", "sub": "The jobs you’ve been hired for and how they’re progressing.",
+      "hint": "The customer gives you the job number when they start it.",
+      "emptyTitle": "No jobs in progress yet", "emptyText": "Your jobs will appear here as soon as a customer accepts one of your applications.",
+      "awaitingCustomer": "Waiting for the customer"
+    },
+    "credits": {
+      "title": "Credits and history", "sub": "Your balance, buying packs with Mobile Money and your credit history.",
+      "balance": "Credit balance", "short": "credits", "topUp": "Top up my credits",
+      "count": "{count, plural, one {# credit} other {# credits}}",
+      "word": "{count, plural, one {credit} other {credits}}",
+      "balanceAria": "Balance: {count, plural, one {# credit} other {# credits}}. Open the credits page.",
+      "packs": "Credit packs", "choose": "Choose", "selected": "Selected", "noPacks": "No packs are available right now.",
+      "payTitle": "Paying for the “{name}” pack", "operator": "Operator", "momoNumber": "Mobile Money number",
+      "payNote": "You’ll never be asked for your PIN here. Credits are added as soon as the payment is confirmed.",
+      "payCta": "Pay {price}",
+      "confirmTitle": "Confirm your purchase", "confirmText": "“{name}” pack: {count, plural, one {# credit} other {# credits}} for {price} FCFA, paid from {phone}.", "confirmPay": "Confirm",
+      "paymentCreated": "Payment request recorded (ref. {ref}).", "statusIs": "Payment status: {status}.",
+      "col": { "date": "Date", "type": "Type", "desc": "Details", "amount": "Amount", "after": "Balance after" },
+      "payments": "My payments", "checkStatus": "Refresh", "noPayments": "No payments made from this device.",
+      "pendingTitle": "Payment awaiting confirmation", "pendingText": "Approve the request on your phone. The status updates once the operator confirms.",
+      "refunds": "Refunds", "noRefunds": "No refund requests.",
+      "refundPayment": "Payment", "refundReason": "Reason for the request", "refundCta": "Request a refund", "refundSent": "Refund request sent."
+    },
+    "reviews": {
+      "title": "Ratings and reviews", "sub": "Ratings linked to your completed jobs.",
+      "givenCount": "Reviews given", "givenAverage": "Average rating given",
+      "given": "Reviews you’ve given", "givenEmpty": "You haven’t rated a job yet.",
+      "received": "Reviews received", "receivedText": "Customers’ reviews can be read on each completed job.",
+      "howTitle": "How reviews work", "howText": "At the end of each job, the customer and the provider rate each other from 1 to 5 and can leave a comment. Each side rates once per job."
+    }
+  }
+}

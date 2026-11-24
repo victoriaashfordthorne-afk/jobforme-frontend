@@ -1,0 +1,97 @@
+<ng-container *transloco="let t">
+  <a class="skip-link" href="#dash-main">{{ t('a11y.skip') }}</a>
+
+  <div class="shell">
+    <aside class="side" [class.open]="sidebarOpen()" id="dash-sidebar" [attr.aria-label]="t('shell.sidebar')">
+      <div class="side-top">
+        <a routerLink="/" class="brand" [attr.aria-label]="t('nav.homeAria')">
+          <img src="/images/brand/jobforme-logo-white.png" alt="JobForMe" width="180" height="50" />
+        </a>
+        <span class="space-tag">{{ t('shell.space.' + space()) }}</span>
+      </div>
+
+      <nav [attr.aria-label]="t('shell.navLabel')">
+        @if (nav().length) {
+          <ul>
+            @for (item of nav(); track item.path) {
+              <li>
+                <a [routerLink]="item.path" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: !!item.exact }" ariaCurrentWhenActive="page">
+                  <app-icon [name]="item.icon" [size]="20" />
+                  <span>{{ t(item.key) }}</span>
+                </a>
+              </li>
+            }
+          </ul>
+        }
+
+        <p class="group">{{ t('shell.account') }}</p>
+        <ul>
+          <li>
+            <a routerLink="/account/notifications" routerLinkActive="active" ariaCurrentWhenActive="page">
+              <app-icon name="bell" [size]="20" /><span>{{ t('nav.notifications') }}</span>
+              @if (session.unread()) { <span class="count">{{ session.unread() }}</span> }
+            </a>
+          </li>
+          <li>
+            <a routerLink="/account/settings" routerLinkActive="active" ariaCurrentWhenActive="page">
+              <app-icon name="settings" [size]="20" /><span>{{ t('nav.settings') }}</span>
+            </a>
+          </li>
+        </ul>
+
+        @if (spaces().length) {
+          <p class="group">{{ t('shell.switch') }}</p>
+          <ul>
+            @for (s of spaces(); track s.space) {
+              <li><a [routerLink]="s.path"><app-icon [name]="s.icon" [size]="20" /><span>{{ t('shell.space.' + s.space) }}</span></a></li>
+            }
+          </ul>
+        }
+      </nav>
+
+      @if (auth.isProvider()) {
+        <div class="side-credit">
+          <span class="lbl">{{ t('credits.balance') }}</span>
+          <span class="val"><app-icon name="coins" [size]="22" /> {{ t('credits.count', { count: session.creditBalance() ?? 0 }) }}</span>
+          <a routerLink="/dashboard/provider/credits" class="btn btn-yellow btn-sm btn-block">{{ t('credits.topUp') }}</a>
+        </div>
+      }
+
+      <div class="side-foot">
+        <a routerLink="/" class="sf-link"><app-icon name="arrow-left" [size]="18" /> {{ t('shell.backToSite') }}</a>
+        <button type="button" class="sf-link" (click)="logout()"><app-icon name="log-out" [size]="18" /> {{ t('shell.logout') }}</button>
+      </div>
+    </aside>
+    @if (sidebarOpen()) { <button type="button" class="scrim" (click)="sidebarOpen.set(false)" [attr.aria-label]="t('actions.close')"></button> }
+
+    <div class="main-col">
+      <header class="top">
+        <button type="button" class="icon-btn burger" (click)="sidebarOpen.set(!sidebarOpen())"
+                [attr.aria-expanded]="sidebarOpen()" aria-controls="dash-sidebar" [attr.aria-label]="t('nav.menu')">
+          <app-icon name="menu" [size]="24" />
+        </button>
+        <div class="spacer"></div>
+
+        @if (auth.isProvider()) {
+          <a routerLink="/dashboard/provider/credits" class="credit-pill" [class.low]="(session.creditBalance() ?? 0) <= 1"
+             [attr.aria-label]="t('credits.balanceAria', { count: session.creditBalance() ?? 0 })">
+            <app-icon name="coins" [size]="18" /> <strong>{{ session.creditBalance() ?? '—' }}</strong> <span class="cr-l">{{ t('credits.short') }}</span>
+          </a>
+        }
+        <app-lang-switch />
+        <a routerLink="/account/notifications" class="icon-btn" [attr.aria-label]="t('shell.notificationsAria', { count: session.unread() })">
+          <app-icon name="bell" [size]="22" />
+          @if (session.unread()) { <span class="dot">{{ session.unread() > 99 ? '99+' : session.unread() }}</span> }
+        </a>
+        <a routerLink="/account/settings" class="me" [attr.aria-label]="t('nav.settings')">
+          <app-avatar [name]="auth.user()?.fullName ?? '?'" [photo]="auth.user()?.profilePhoto ?? null" [size]="38" />
+          <span class="me-txt"><strong>{{ auth.user()?.fullName }}</strong><small>{{ t(roleKey()) }}</small></span>
+        </a>
+      </header>
+
+      <main id="dash-main" tabindex="-1" class="content">
+        <router-outlet />
+      </main>
+    </div>
+  </div>
+</ng-container>

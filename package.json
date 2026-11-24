@@ -1,12 +1,16 @@
 {
-  "name": "frontend",
+  "name": "jobforme-web",
   "version": "0.0.0",
   "scripts": {
     "ng": "ng",
-    "start": "ng serve",
-    "build": "ng build",
+    "i18n": "node scripts/build-i18n.mjs",
+    "start": "npm run i18n && ng serve --proxy-config proxy.conf.mjs",
+    "build": "npm run i18n && npm run i18n:check && ng build",
     "watch": "ng build --watch --configuration development",
-    "test": "ng test"
+    "test": "npm run i18n && ng test --watch=false",
+    "i18n:check": "node scripts/check-i18n.mjs",
+    "e2e": "playwright test",
+    "e2e:responsive": "node e2e/responsive-check.mjs"
   },
   "private": true,
   "packageManager": "npm@11.19.1",
@@ -17,6 +21,8 @@
     "@angular/forms": "^21.2.0",
     "@angular/platform-browser": "^21.2.0",
     "@angular/router": "^21.2.0",
+    "@jsverse/transloco": "^8.4.0",
+    "@jsverse/transloco-messageformat": "^8.4.0",
     "rxjs": "~7.8.0",
     "tslib": "^2.3.0"
   },
@@ -24,6 +30,7 @@
     "@angular/build": "^21.2.5",
     "@angular/cli": "^21.2.5",
     "@angular/compiler-cli": "^21.2.0",
+    "@playwright/test": "^1.56.1",
     "jsdom": "^28.0.0",
     "prettier": "^3.8.1",
     "typescript": "~5.9.2",

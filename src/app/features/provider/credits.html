@@ -1,0 +1,152 @@
+<ng-container *transloco="let t">
+  <app-page-header eyebrowKey="shell.space.provider" titleKey="credits.title" subtitleKey="credits.sub" />
+
+  <app-data-view [status]="data.status()" [errorKey]="data.error()?.messageKey" (retry)="data.reload()" skeleton="block">
+    @if (data.data(); as d) {
+      <section class="credit-hero">
+        <div>
+          <p>{{ t('credits.balance') }}</p>
+          <strong>{{ d.balance }}</strong> <span>{{ t('credits.word', { count: d.balance }) }}</span>
+          <p class="small">{{ t('pdash.creditRule') }}</p>
+        </div>
+        <a href="#packs" class="btn btn-yellow btn-lg">{{ t('credits.topUp') }}</a>
+      </section>
+
+      <div class="dash-grid two">
+        <div class="stack">
+          <section class="card card-pad" id="packs" aria-labelledby="packs-title">
+            <h2 id="packs-title" class="card-title">{{ t('credits.packs') }}</h2>
+            @if (d.packages.length) {
+              <ul class="packs">
+                @for (p of d.packages; track p.id) {
+                  <li class="pack" [class.sel]="selected()?.id === p.id">
+                    <span class="muted small">{{ p.name }}</span>
+                    <strong>{{ p.creditQuantity }}</strong>
+                    <span class="small muted">{{ t('credits.word', { count: p.creditQuantity }) }}</span>
+                    <span class="price">{{ p.price | fcfa }}</span>
+                    @if (p.description) { <span class="small muted">{{ p.description }}</span> }
+                    <button type="button" class="btn btn-sm" [class.btn-primary]="selected()?.id !== p.id" [class.btn-navy]="selected()?.id === p.id" (click)="choose(p)" [attr.aria-pressed]="selected()?.id === p.id">
+                      {{ t(selected()?.id === p.id ? 'credits.selected' : 'credits.choose') }}
+                    </button>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="muted">{{ t('credits.noPacks') }}</p>
+            }
+
+            @if (selected(); as pack) {
+              <form class="buy" [formGroup]="payForm" (ngSubmit)="pay()" novalidate>
+                <h3 class="card-title">{{ t('credits.payTitle', { name: pack.name }) }}</h3>
+                <fieldset>
+                  <legend class="label">{{ t('credits.operator') }}</legend>
+                  <div class="methods">
+                    @for (m of ['MTN_MOBILE_MONEY', 'ORANGE_MONEY']; track m) {
+                      <label class="method" [class.on]="method() === m">
+                        <input type="radio" name="method" class="sr-only" [checked]="method() === m" (change)="method.set($any(m))" />
+                        <app-icon name="smartphone" [size]="18" /> {{ t('paymentMethod.' + m) }}
+                      </label>
+                    }
+                  </div>
+                </fieldset>
+                <div class="field">
+                  <label class="label" for="pay-phone">{{ t('credits.momoNumber') }}</label>
+                  <input id="pay-phone" class="input" type="tel" formControlName="phone" inputmode="tel" autocomplete="tel" aria-describedby="e-pay" />
+                  <app-field-error id="e-pay" [control]="payForm.controls.phone" [submitted]="submitted()" />
+                </div>
+                <p class="hint">{{ t('credits.payNote') }}</p>
+                @if (payError()) { <p class="form-error" role="alert"><app-icon name="alert" [size]="16" /> {{ t(payError()!) }}</p> }
+                <div class="row wrap">
+                  <button type="submit" class="btn btn-yellow" [disabled]="paying()">@if (paying()) { <span class="spinner" aria-hidden="true"></span> } {{ t('credits.payCta', { price: (pack.price | fcfa) }) }}</button>
+                  <button type="button" class="btn btn-ghost" (click)="selected.set(null)">{{ t('actions.cancel') }}</button>
+                </div>
+              </form>
+            }
+          </section>
+
+          <section class="card card-pad" aria-labelledby="tx-title">
+            <h2 id="tx-title" class="card-title">{{ t('pdash.creditHistory') }}</h2>
+            @if (d.transactions.length) {
+              <div class="table-wrap">
+                <table class="table">
+                  <caption class="sr-only">{{ t('pdash.creditHistory') }}</caption>
+                  <thead><tr><th scope="col">{{ t('credits.col.date') }}</th><th scope="col">{{ t('credits.col.type') }}</th><th scope="col">{{ t('credits.col.desc') }}</th><th scope="col">{{ t('credits.col.amount') }}</th><th scope="col">{{ t('credits.col.after') }}</th></tr></thead>
+                  <tbody>
+                    @for (tx of txVisible(); track tx.id) {
+                      <tr>
+                        <td class="nowrap">{{ tx.createdAt | day: true }}</td>
+                        <td>{{ t('txType.' + tx.transactionType) }}</td>
+                        <td class="small">{{ tx.description }}</td>
+                        <td><span class="tx-amt" [class.plus]="tx.creditAmount > 0">{{ tx.creditAmount > 0 ? '+' : '' }}{{ tx.creditAmount }}</span></td>
+                        <td>{{ tx.balanceAfter }}</td>
+                      </tr>
+                    }
+                  </tbody>
+                </table>
+              </div>
+              <app-pager [page]="txPage()" [pages]="txPages()" (go)="txPage.set($event)" />
+            } @else { <p class="muted">{{ t('pdash.noTransactions') }}</p> }
+          </section>
+        </div>
+
+        <aside class="stack">
+          <section class="card card-pad" aria-labelledby="pay-title">
+            <h2 id="pay-title" class="card-title">{{ t('credits.payments') }}</h2>
+            @if (payments().length) {
+              <ul class="plain">
+                @for (p of payments(); track p.id) {
+                  <li class="line">
+                    <div class="grow">
+                      <strong class="small">{{ t('credits.count', { count: p.creditsToReceive }) }} · {{ p.amount | fcfa }}</strong>
+                      <small class="muted d mono">{{ p.transactionReference }}</small>
+                      <small class="muted d">{{ t('paymentMethod.' + p.paymentMethod) }} · {{ p.createdAt | ago }}</small>
+                    </div>
+                    <div class="row-actions">
+                      <app-status [value]="p.paymentStatus" group="paymentStatus" />
+                      @if (p.paymentStatus === 'PENDING') {
+                        <button type="button" class="link-btn" [disabled]="checking() === p.id" (click)="check(p)">{{ t('credits.checkStatus') }}</button>
+                      }
+                    </div>
+                  </li>
+                }
+              </ul>
+              @if (payments()[0]?.paymentStatus === 'PENDING') {
+                <div class="pending" role="status"><strong>{{ t('credits.pendingTitle') }}</strong><span class="small">{{ t('credits.pendingText') }}</span></div>
+              }
+            } @else { <p class="muted small">{{ t('credits.noPayments') }}</p> }
+          </section>
+
+          <section class="card card-pad" aria-labelledby="refund-title">
+            <h2 id="refund-title" class="card-title">{{ t('credits.refunds') }}</h2>
+            @if (d.refunds.length) {
+              <ul class="plain">
+                @for (r of d.refunds; track r.id) {
+                  <li class="line"><div class="grow"><strong class="small">{{ r.amount | fcfa }}</strong><small class="muted d">{{ r.reason }}</small>
+                    @if (r.adminResponse) { <small class="d">{{ r.adminResponse }}</small> }</div>
+                    <app-status [value]="r.status" group="refundStatus" /></li>
+                }
+              </ul>
+            } @else { <p class="muted small">{{ t('credits.noRefunds') }}</p> }
+
+            @if (refundable().length) {
+              <form class="refund-form" [formGroup]="refundForm" (ngSubmit)="requestRefund()" novalidate>
+                <div class="field"><label class="label" for="credits-paymentid">{{ t('credits.refundPayment') }}</label>
+                  <select id="credits-paymentid" class="select" formControlName="paymentId">
+                    <option [ngValue]="null" disabled>{{ t('form.choose') }}</option>
+                    @for (p of refundable(); track p.id) { <option [value]="p.id">{{ p.transactionReference }} · {{ p.amount | fcfa }}</option> }
+                  </select>
+                  <app-field-error [control]="refundForm.controls.paymentId" [submitted]="refundSubmitted()" />
+                </div>
+                <div class="field"><label class="label" for="credits-reason">{{ t('credits.refundReason') }}</label>
+                  <textarea id="credits-reason" class="textarea" rows="3" maxlength="500" formControlName="reason"></textarea>
+                  <app-field-error [control]="refundForm.controls.reason" [submitted]="refundSubmitted()" />
+                </div>
+                <button type="submit" class="btn btn-outline" [disabled]="refunding()">{{ t('credits.refundCta') }}</button>
+              </form>
+            }
+          </section>
+        </aside>
+      </div>
+    }
+  </app-data-view>
+</ng-container>

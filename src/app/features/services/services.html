@@ -1,0 +1,78 @@
+<ng-container *transloco="let t">
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" [attr.aria-label]="t('a11y.breadcrumb')"><a routerLink="/">{{ t('nav.home') }}</a> / <span>{{ t('nav.services') }}</span></nav>
+      <h1>{{ t('services.title') }} <em>{{ t('services.titleAccent') }}</em></h1>
+      <p>{{ t('services.lead') }}</p>
+      <label class="find">
+        <app-icon name="search" [size]="20" />
+        <span class="sr-only">{{ t('services.filterLabel') }}</span>
+        <input type="search" [placeholder]="t('services.filterPlaceholder')" [value]="query()" (input)="query.set($any($event.target).value)" />
+      </label>
+    </div>
+  </section>
+
+  <section class="container section" aria-labelledby="cat-grid-title">
+    <div class="head">
+      <h2 id="cat-grid-title" class="section-title">{{ t('services.gridTitle') }}</h2>
+      <p class="section-lead">{{ t('services.gridLead') }}</p>
+    </div>
+
+    @if (filtered().length === 0) {
+      <div class="card">
+        <app-empty-state titleKey="services.emptyTitle" messageKey="services.emptyText">
+          <button type="button" class="btn btn-primary" (click)="query.set('')">{{ t('jobs.clear') }}</button>
+        </app-empty-state>
+      </div>
+    } @else {
+      <ul class="grid">
+        @for (c of filtered(); track c.code) {
+          <li class="svc card">
+            <div class="img">
+              <img [src]="c.image" alt="" loading="lazy" width="800" height="600" />
+              <span class="ico"><app-icon [name]="c.icon" [size]="22" /></span>
+            </div>
+            <div class="body">
+              <h3>{{ t('category.' + c.code) }}</h3>
+              <p>{{ t('services.desc.' + c.code) }}</p>
+              @if (counts.data(); as n) {
+                <div class="stats">
+                  <span><strong>{{ n[c.code].activeJobs }}</strong> {{ t('services.activeJobs', { count: n[c.code].activeJobs }) }}</span>
+                  <span><strong>{{ n[c.code].providers }}</strong> {{ t('services.providers', { count: n[c.code].providers }) }}</span>
+                </div>
+              } @else if (counts.status() === 'loading' && auth.isAuthenticated()) {
+                <div class="stats"><span class="skeleton sk"></span><span class="skeleton sk"></span></div>
+              }
+              <div class="btns">
+                <a routerLink="/jobs" [queryParams]="{ category: c.code }" class="btn btn-primary btn-sm">{{ t('services.seeJobs') }}</a>
+                <a routerLink="/freelancers" [queryParams]="{ skill: c.code }" class="btn btn-outline btn-sm">{{ t('services.findProvider') }}</a>
+              </div>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  </section>
+
+  <section class="how" aria-labelledby="how-title">
+    <div class="container">
+      <h2 id="how-title" class="section-title light">{{ t('how.title') }}</h2>
+      <div class="how-grid">
+        <div class="how-col">
+          <h3><app-icon name="briefcase" [size]="22" /> {{ t('how.clientTitle') }}</h3>
+          <ol>@for (s of clientSteps; track s; let i = $index) { <li><span class="n">{{ i + 1 }}</span>{{ t(s) }}</li> }</ol>
+          <p class="free"><app-icon name="check-circle" [size]="18" /> {{ t('how.clientFree') }}</p>
+        </div>
+        <div class="how-col">
+          <h3><app-icon name="wrench" [size]="22" /> {{ t('how.providerTitle') }}</h3>
+          <ol>@for (s of providerSteps; track s; let i = $index) { <li><span class="n">{{ i + 1 }}</span>{{ t(s) }}</li> }</ol>
+          <p class="free"><app-icon name="coins" [size]="18" /> {{ t('how.providerCredits') }}</p>
+        </div>
+      </div>
+      <div class="cta">
+        <a routerLink="/how-it-works" class="btn btn-yellow btn-lg">{{ t('services.ctaHow') }} <app-icon name="arrow-right" [size]="18" /></a>
+        <a routerLink="/register" class="btn btn-outline-light btn-lg">{{ t('footer.createAccount') }}</a>
+      </div>
+    </div>
+  </section>
+</ng-container>

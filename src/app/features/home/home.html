@@ -1,0 +1,120 @@
+<ng-container *transloco="let t">
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="hero-bg" aria-hidden="true">
+      <span class="circle"></span>
+      <span class="sun"></span>
+    </div>
+
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <p class="pill-row">
+          <span class="pill">
+            <span class="d"></span>{{ t('home.hero.work') }}<span class="d"></span>{{ t('home.hero.hire') }}<span class="d"></span>{{ t('home.hero.grow') }}
+          </span>
+          <span class="pill-line" aria-hidden="true"></span>
+        </p>
+        <h1 id="hero-title">
+          <span class="l1">{{ t('home.hero.line1') }}</span>
+          <span class="l2">{{ t('home.hero.line2') }}</span>
+          <span class="l3">{{ t('home.hero.line3') }}</span>
+        </h1>
+        <p class="lead">{{ t('home.hero.lead') }}</p>
+
+        <form class="search" role="search" (submit)="search($event)" [attr.aria-label]="t('home.search.aria')">
+          <label class="s-q">
+            <app-icon name="search" [size]="20" />
+            <span class="sr-only">{{ t('home.search.label') }}</span>
+            <input type="search" [placeholder]="t('home.search.placeholder')" [value]="q()" (input)="q.set($any($event.target).value)" />
+          </label>
+          <span class="s-sep" aria-hidden="true"></span>
+          <label class="s-loc">
+            <app-icon name="map-pin" [size]="20" />
+            <span class="sr-only">{{ t('home.search.location') }}</span>
+            <select [value]="location()" (change)="location.set($any($event.target).value)">
+              <option value="">{{ t('home.search.allLocations') }}</option>
+              @for (n of neighbourhoods; track n) { <option [value]="n">{{ n }}</option> }
+            </select>
+            <app-icon name="chevron-down" [size]="18" class="chev" />
+          </label>
+          <button type="submit" class="btn btn-yellow s-btn">{{ t('home.search.submit') }} <app-icon name="arrow-right" [size]="18" /></button>
+        </form>
+
+        <div class="ctas">
+          <a routerLink="/jobs" class="btn btn-yellow btn-lg cta-find"><app-icon name="briefcase" [size]="20" [fill]="true" class="bf" /> {{ t('home.hero.findJob') }}</a>
+          <a routerLink="/register" class="btn btn-outline-light btn-lg"><app-icon name="wrench" [size]="20" /> {{ t('home.hero.offerService') }}</a>
+        </div>
+      </div>
+
+      <p class="script" aria-hidden="true">
+        {{ t('home.hero.script1') }}<br />{{ t('home.hero.script2') }}<br />{{ t('home.hero.script3') }}
+        <svg class="stroke" viewBox="0 0 220 60" preserveAspectRatio="none"><path d="M4 56 C 60 30, 130 14, 216 6" /></svg>
+      </p>
+    </div>
+
+    <div class="portrait" aria-hidden="true">
+      <img src="/images/hero/hero-portrait.jpg" alt="" width="619" height="900" fetchpriority="high" />
+    </div>
+  </section>
+
+  <!-- FEATURE STRIP -->
+  <section class="strip-wrap" [attr.aria-label]="t('home.strip.aria')">
+    <ul class="strip">
+      @for (f of features; track f.titleKey) {
+        <li>
+          <app-icon [name]="f.icon" [size]="34" class="s-ic" />
+          <span><strong>{{ t(f.titleKey) }}</strong><small>{{ t(f.subKey) }}</small></span>
+        </li>
+      }
+    </ul>
+  </section>
+
+  <!-- POPULAR CATEGORIES -->
+  <section class="cats" aria-labelledby="cats-title">
+    <div class="cats-intro">
+      <h2 id="cats-title">{{ t('home.cats.title') }}</h2>
+      <p>{{ t('home.cats.lead', { count: categoryCount }) }}</p>
+      <a routerLink="/services" class="btn btn-navy browse">{{ t('home.cats.browse') }} <app-icon name="arrow-right" [size]="16" /></a>
+    </div>
+    <ul class="cat-row">
+      @for (c of featured; track c.code; let first = $first) {
+        <li><app-category-card [category]="c" [featured]="first" /></li>
+      }
+      <li>
+        <app-category-card link="/services" [label]="t('home.cats.more')" icon="grid" image="/images/categories/mechanics.jpg" />
+      </li>
+    </ul>
+  </section>
+
+  <!-- WHY CHOOSE -->
+  <section class="why" aria-labelledby="why-title">
+    <div class="why-band">
+      <div class="why-intro">
+        <h2 id="why-title">{{ t('home.why.title') }}</h2>
+        <p>{{ t('home.why.sub') }}</p>
+        <a routerLink="/how-it-works" class="btn btn-yellow btn-sm">{{ t('home.why.learnMore') }} <app-icon name="arrow-right" [size]="16" /></a>
+      </div>
+      <ul class="facts">
+        @for (f of facts; track f.valueKey) {
+          <li>
+            <app-icon [name]="f.icon" [size]="28" [fill]="f.icon === 'star'" />
+            <strong>{{ t(f.valueKey) }}</strong>
+            <span>{{ t(f.labelKey) }}</span>
+          </li>
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- BOTTOM STRIP: no partner logos until Mbemnova approves them -->
+  <section class="trust" [attr.aria-label]="t('home.trust.aria')">
+    <span class="corner" aria-hidden="true"></span>
+    <div class="trust-inner">
+      <span class="t-lbl">{{ t('home.trust.label') }}</span>
+      <span class="t-item"><app-icon name="smartphone" [size]="18" /> MTN Mobile Money</span>
+      <span class="t-item"><app-icon name="smartphone" [size]="18" /> Orange Money</span>
+      <span class="t-item"><app-icon name="shield-check" [size]="18" /> {{ t('home.trust.otp') }}</span>
+      <span class="t-item"><app-icon name="badge-check" [size]="18" /> {{ t('home.trust.mbemnova') }}</span>
+    </div>
+  </section>
+</ng-container>

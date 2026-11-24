@@ -1,0 +1,33 @@
+import { InjectionToken } from '@angular/core';
+
+/**
+ * Runtime configuration for the JobForMe web client.
+ *
+ * `features` switches on screens whose backend endpoints are specified in
+ * docs/API_CONTRACTS.md but not implemented yet. While a flag is false the
+ * matching entry point is hidden, so users never see a control that can't work.
+ */
+export interface AppConfig {
+  apiBaseUrl: string;
+  /** Address shown on the Contact page; empty until Mbemnova provides one. */
+  supportEmail: string;
+  features: {
+    phoneOtpLogin: boolean;   // A1: POST /api/auth/login/send-otp + verify-otp
+    googleSignIn: boolean;    // A4: OAuth2 success handler redirects back to the SPA
+    missionsList: boolean;    // B2: GET /api/missions/me
+    paymentHistory: boolean;  // B1: GET /api/payments/me
+  };
+}
+
+export const APP_CONFIG = new InjectionToken<AppConfig>('APP_CONFIG');
+
+export const appConfigValue: AppConfig = {
+  apiBaseUrl: '/api',
+  supportEmail: '',
+  features: {
+    phoneOtpLogin: false,
+    googleSignIn: false,
+    missionsList: false,
+    paymentHistory: false,
+  },
+};

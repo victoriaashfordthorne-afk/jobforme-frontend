@@ -1,0 +1,62 @@
+<ng-container *transloco="let t">
+  <section class="page-hero">
+    <div class="container">
+      <nav class="breadcrumb" [attr.aria-label]="t('a11y.breadcrumb')"><a routerLink="/">{{ t('nav.home') }}</a> / <span>{{ t('nav.freelancers') }}</span></nav>
+      <h1>{{ t('providers.title') }} <em>{{ t('providers.titleAccent') }}</em></h1>
+      <p>{{ t('providers.lead') }}</p>
+    </div>
+  </section>
+
+  <div class="container wrap-page">
+    @if (!auth.isAuthenticated()) {
+      <div class="card gate">
+        <app-empty-state titleKey="providers.gateTitle" messageKey="providers.gateText" image="/images/categories/masonry.jpg">
+          <a routerLink="/login" [queryParams]="{ returnUrl: '/freelancers' }" class="btn btn-primary">{{ t('nav.login') }}</a>
+          <a routerLink="/register" class="btn btn-outline">{{ t('footer.createAccount') }}</a>
+        </app-empty-state>
+      </div>
+    } @else {
+      <form class="toolbar card" role="search" (submit)="$event.preventDefault()" [attr.aria-label]="t('providers.filtersAria')">
+        <label class="field grow">
+          <span class="label">{{ t('providers.searchLabel') }}</span>
+          <span class="ic-input"><app-icon name="search" [size]="18" />
+            <input class="input" type="search" [placeholder]="t('providers.searchPlaceholder')" [value]="q()" (input)="set('q', $any($event.target).value)" />
+          </span>
+        </label>
+        <label class="field">
+          <span class="label">{{ t('providers.skill') }}</span>
+          <select class="select" (change)="set('skill', $any($event.target).value)">
+            <option value="">{{ t('jobs.allCategories') }}</option>
+            @for (c of categories; track c.code) { <option [value]="c.code" [selected]="skill() === c.code">{{ t('category.' + c.code) }}</option> }
+          </select>
+        </label>
+        <label class="field">
+          <span class="label">{{ t('home.search.location') }}</span>
+          <select class="select" (change)="set('area', $any($event.target).value)">
+            <option value="">{{ t('home.search.allLocations') }}</option>
+            @for (n of neighbourhoods; track n) { <option [value]="n" [selected]="area() === n">{{ n }}</option> }
+          </select>
+        </label>
+        <label class="field">
+          <span class="label">{{ t('jobs.sort') }}</span>
+          <select class="select" (change)="sort.set($any($event.target).value)">
+            <option value="name">{{ t('providers.sortName') }}</option>
+            <option value="area">{{ t('providers.sortArea') }}</option>
+          </select>
+        </label>
+      </form>
+
+      <p class="note"><app-icon name="shield-check" [size]="18" /> {{ t('providers.privacyNote') }}</p>
+
+      <app-data-view [status]="list.status()" [errorKey]="list.error()?.messageKey" (retry)="list.reload()" skeleton="card" [count]="8"
+                     [empty]="!filtered().length" emptyTitleKey="providers.emptyTitle" emptyTextKey="providers.emptyText" emptyImage="/images/states/empty-inbox.jpg">
+        <div empty>@if (hasFilters()) { <button type="button" class="btn btn-primary" (click)="reset()">{{ t('jobs.clear') }}</button> }</div>
+        <p class="count" role="status">{{ t('providers.count', { count: filtered().length }) }}</p>
+        <ul class="grid-cards list">
+          @for (p of visible(); track p.id) { <li><app-provider-card [provider]="p" (viewProfile)="open(p)" /></li> }
+        </ul>
+        <app-pager [page]="page()" [pages]="pages()" (go)="page.set($event)" />
+      </app-data-view>
+    }
+  </div>
+</ng-container>

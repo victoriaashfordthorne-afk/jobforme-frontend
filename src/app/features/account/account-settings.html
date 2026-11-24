@@ -1,0 +1,85 @@
+<ng-container *transloco="let t">
+  <app-page-header eyebrowKey="shell.account" titleKey="settings.title" subtitleKey="settings.sub" />
+
+  <div class="grid">
+    <div class="stack">
+      <form class="card card-pad" [formGroup]="form" (ngSubmit)="save()" novalidate>
+        <h2 class="card-title">{{ t('settings.profile') }}</h2>
+        <div class="me">
+          <app-avatar [name]="form.controls.fullName.value || '?'" [photo]="form.controls.profilePhoto.value || null" [size]="64" />
+          <div><strong>{{ auth.user()?.fullName }}</strong><br /><small class="muted">@for (r of auth.roles(); track r; let last = $last) { {{ t('role.' + r) }}@if (!last) { · } }</small></div>
+        </div>
+        <div class="field"><label class="label" for="account-settings-fullname">{{ t('auth.fullName') }}</label>
+          <input id="account-settings-fullname" class="input" formControlName="fullName" autocomplete="name" maxlength="100" aria-describedby="s-name" />
+          <app-field-error id="s-name" [control]="form.controls.fullName" [submitted]="submitted()" />
+        </div>
+        <div class="field"><label class="label" for="account-settings-email">{{ t('auth.email') }}</label>
+          <input id="account-settings-email" class="input" type="email" formControlName="email" autocomplete="email" aria-describedby="s-email" />
+          <app-field-error id="s-email" [control]="form.controls.email" [submitted]="submitted()" />
+        </div>
+        <div class="field"><label class="label" for="s-photo-in">{{ t('settings.photo') }} <span class="muted">({{ t('form.optional') }})</span></label>
+          <input id="s-photo-in" class="input" type="url" formControlName="profilePhoto" placeholder="https://" aria-describedby="s-photo h-photo" />
+          <span class="hint" id="h-photo">{{ t('pprofile.photoHint') }}</span>
+          <app-field-error id="s-photo" [control]="form.controls.profilePhoto" [submitted]="submitted()" />
+        </div>
+        @if (error()) { <p class="form-error" role="alert"><app-icon name="alert" [size]="16" /> {{ t(error()!) }}</p> }
+        <div class="row wrap"><button type="submit" class="btn btn-primary" [disabled]="saving()">@if (saving()) { <span class="spinner" aria-hidden="true"></span> } {{ t('settings.save') }}</button></div>
+      </form>
+
+      <section class="card card-pad block">
+        <h2 class="card-title">{{ t('settings.phoneTitle') }}</h2>
+        <p class="muted small">{{ t('settings.phoneText', { phone: auth.user()?.phoneNumber }) }}</p>
+        @if (phoneStep() === 'idle' && !pending()) {
+          <form [formGroup]="phoneForm" (ngSubmit)="requestPhone()" novalidate>
+            <div class="field"><label class="label" for="account-settings-phone">{{ t('settings.newPhone') }}</label>
+              <input id="account-settings-phone" class="input" type="tel" formControlName="phone" inputmode="tel" autocomplete="tel" />
+              <app-field-error [control]="phoneForm.controls.phone" [submitted]="phoneSubmitted()" />
+            </div>
+            @if (phoneError()) { <p class="form-error" role="alert">{{ t(phoneError()!) }}</p> }
+            <div class="row wrap"><button type="submit" class="btn btn-outline" [disabled]="phoneBusy()">{{ t('settings.sendCode') }}</button></div>
+          </form>
+        } @else if (pending() && !pending()!.newPhoneVerified || phoneStep() === 'code') {
+          <form [formGroup]="codeForm" (ngSubmit)="verifyPhone()" novalidate>
+            <div class="field"><label class="label" for="account-settings-code">{{ t('settings.codeLabel', { phone: pending()?.newPhoneNumber ?? '' }) }}</label>
+              <input id="account-settings-code" class="input" inputmode="numeric" maxlength="6" autocomplete="one-time-code" formControlName="code" />
+              <app-field-error [control]="codeForm.controls.code" [submitted]="phoneSubmitted()" />
+            </div>
+            @if (phoneError()) { <p class="form-error" role="alert">{{ t(phoneError()!) }}</p> }
+            <div class="row wrap"><button type="submit" class="btn btn-primary" [disabled]="phoneBusy()">{{ t('auth.verifyCta') }}</button></div>
+          </form>
+        } @else if (pending()) {
+          <p class="form-success"><app-icon name="clock" [size]="16" /> {{ t('settings.awaitingReview', { phone: pending()!.newPhoneNumber }) }}</p>
+        }
+        @if ((requests.data() ?? []).length) {
+          <ul class="plain">
+            @for (r of requests.data(); track r.id) {
+              <li class="req"><span>{{ r.oldPhoneNumber }} → {{ r.newPhoneNumber }}<br /><small class="muted">{{ r.createdAt | day }}</small></span><app-status [value]="r.status" group="phoneStatus" /></li>
+            }
+          </ul>
+        }
+      </section>
+    </div>
+
+    <aside class="stack">
+      <section class="card card-pad block">
+        <h2 class="card-title">{{ t('settings.language') }}</h2>
+        <p class="muted small">{{ t('settings.languageText') }}</p>
+        <div class="lang-opts" role="radiogroup" [attr.aria-label]="t('lang.label')">
+          <label [class.on]="lang.current() === 'fr'"><input type="radio" class="sr-only" name="lang" [checked]="lang.current() === 'fr'" (change)="lang.use('fr')" /> Français</label>
+          <label [class.on]="lang.current() === 'en'"><input type="radio" class="sr-only" name="lang" [checked]="lang.current() === 'en'" (change)="lang.use('en')" /> English</label>
+        </div>
+      </section>
+      <section class="card card-pad block">
+        <h2 class="card-title">{{ t('settings.security') }}</h2>
+        <p class="muted small">{{ t('settings.securityText') }}</p>
+        <button type="button" class="btn btn-outline btn-block" (click)="logout()"><app-icon name="log-out" [size]="18" /> {{ t('shell.logout') }}</button>
+      </section>
+      <section class="card card-pad block">
+        <h2 class="card-title">{{ t('settings.spaces') }}</h2>
+        <a routerLink="/dashboard/client" class="btn btn-ghost btn-block">{{ t('shell.space.customer') }}</a>
+        <a routerLink="/dashboard/provider" class="btn btn-ghost btn-block">{{ t('shell.space.provider') }}</a>
+        @if (auth.isAdmin()) { <a routerLink="/admin" class="btn btn-ghost btn-block">{{ t('shell.space.admin') }}</a> }
+      </section>
+    </aside>
+  </div>
+</ng-container>

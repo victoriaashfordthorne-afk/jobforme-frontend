@@ -1,0 +1,129 @@
+<ng-container *transloco="let t">
+  <nav class="crumbs" [attr.aria-label]="t('a11y.breadcrumb')">
+    <a [routerLink]="base() + '/missions'">{{ t(perspective() === 'provider' ? 'pmissions.title' : 'cmissions.title') }}</a> / <span>{{ t('mission.title', { id: id() }) }}</span>
+  </nav>
+
+  <app-data-view [status]="data.status()" [errorKey]="data.error()?.messageKey" (retry)="data.reload()" skeleton="block">
+    @if (mission(); as m) {
+      <app-page-header [title]="link()?.jobTitle || t('mission.title', { id: m.id })" [subtitleKey]="link()?.counterpart ? 'missions.with' : null" [params]="{ name: link()?.counterpart }">
+        <app-status [value]="m.missionStatus" group="missionStatus" />
+      </app-page-header>
+
+      <section class="card card-pad">
+        <ol class="timeline" [attr.aria-label]="t('mission.progress')">
+          @for (s of steps; track s; let i = $index) {
+            <li [class.done]="i < stepIndex() || m.missionStatus === 'COMPLETED'" [class.now]="i === stepIndex() && m.missionStatus !== 'COMPLETED' && m.missionStatus !== 'CANCELLED'">
+              <span class="dot">@if (i < stepIndex() || m.missionStatus === 'COMPLETED') { <app-icon name="check" [size]="14" /> } @else { {{ i + 1 }} }</span>
+              <span class="lbl">{{ t('missionStatus.' + s) }}</span>
+            </li>
+          }
+        </ol>
+        @if (m.missionStatus === 'CANCELLED') { <p class="form-error"><app-icon name="ban" [size]="16" /> {{ t('mission.cancelledNote') }}</p> }
+      </section>
+
+      <div class="dash-grid two">
+        <div class="stack">
+          <section class="card card-pad">
+            <h2 class="card-title">{{ t('mission.details') }}</h2>
+            <dl class="dl">
+              <div><dt>{{ t('mission.number') }}</dt><dd>#{{ m.id }}</dd></div>
+              <div><dt>{{ t('mission.application') }}</dt><dd>#{{ m.applicationId }}</dd></div>
+              <div><dt>{{ t('mission.created') }}</dt><dd>{{ m.createdAt | day: true }}</dd></div>
+              <div><dt>{{ t('mission.started') }}</dt><dd>{{ m.startedAt | day: true }}</dd></div>
+              <div><dt>{{ t('mission.completed') }}</dt><dd>{{ m.completedAt | day: true }}</dd></div>
+              <div><dt>{{ t('mission.updated') }}</dt><dd>{{ m.updatedAt | ago }}</dd></div>
+            </dl>
+          </section>
+
+          <section class="card card-pad">
+            <h2 class="card-title">{{ t('mission.confirmations') }}</h2>
+            <ul class="confirms">
+              <li [class.ok]="m.customerConfirmedCompletion"><app-icon [name]="m.customerConfirmedCompletion ? 'check-circle' : 'clock'" [size]="18" /> {{ t('mission.customerConfirmed') }}</li>
+              <li [class.ok]="m.providerConfirmedCompletion"><app-icon [name]="m.providerConfirmedCompletion ? 'check-circle' : 'clock'" [size]="18" /> {{ t('mission.providerConfirmed') }}</li>
+            </ul>
+          </section>
+
+          @if (m.cancellationReason) {
+            <section class="card card-pad">
+              <h2 class="card-title">{{ t('mission.cancellation') }}</h2>
+              <p class="quote">“{{ m.cancellationReason }}”</p>
+              <p class="small muted">{{ t(cancellationByMe() ? 'mission.cancelByYou' : 'mission.cancelByOther') }}</p>
+              @if (m.cancellationResponse) { <p class="small"><strong>{{ t('mission.cancelAnswer') }}</strong> {{ m.cancellationResponse }}</p> }
+            </section>
+          }
+
+          <section class="card card-pad">
+            <h2 class="card-title">{{ t('mission.ratings') }}</h2>
+            @if (ratings().length) {
+              <ul class="plain">
+                @for (r of ratings(); track r.id) {
+                  <li class="rating-row">
+                    <app-avatar [name]="r.reviewer.fullName" [photo]="r.reviewer.profilePhoto" [size]="36" />
+                    <div class="grow">
+                      <strong class="small">{{ r.reviewer.fullName }}</strong>
+                      <span class="stars" role="img" [attr.aria-label]="t('mission.scoreAria', { score: r.score })">@for (s of [1,2,3,4,5]; track s) { <app-icon name="star" [size]="15" [fill]="s <= r.score" /> }</span>
+                      @if (r.comment) { <p class="small">{{ r.comment }}</p> }
+                    </div>
+                  </li>
+                }
+              </ul>
+            } @else {
+              <p class="muted small">{{ t(m.missionStatus === 'COMPLETED' ? 'mission.noRatingsYet' : 'mission.ratingsLater') }}</p>
+            }
+
+            @if (canRate()) {
+              <form class="rate" (submit)="$event.preventDefault(); submitRating()">
+                <fieldset>
+                  <legend class="label">{{ t('mission.yourRating') }}</legend>
+                  <div class="star-pick" role="radiogroup">
+                    @for (s of [1,2,3,4,5]; track s) {
+                      <button type="button" role="radio" [attr.aria-checked]="score() === s" [attr.aria-label]="t('mission.scoreAria', { score: s })" (click)="score.set(s)" [class.on]="s <= score()">
+                        <app-icon name="star" [size]="28" [fill]="s <= score()" />
+                      </button>
+                    }
+                  </div>
+                </fieldset>
+                <label class="field"><span class="label">{{ t('mission.comment') }} <span class="muted">({{ t('form.optional') }})</span></span>
+                  <textarea class="textarea" rows="3" maxlength="500" [value]="comment()" (input)="comment.set($any($event.target).value)"></textarea>
+                </label>
+                @if (rateError()) { <p class="form-error" role="alert">{{ t(rateError()!) }}</p> }
+                <button type="submit" class="btn btn-yellow" [disabled]="busy()">{{ t('mission.sendRating') }}</button>
+              </form>
+            }
+          </section>
+        </div>
+
+        <aside class="stack">
+          <section class="card card-pad acts">
+            <h2 class="card-title">{{ t('mission.actions') }}</h2>
+            @if (canStart()) {
+              <button type="button" class="btn btn-primary btn-block" [disabled]="busy()" (click)="start()"><app-icon name="zap" [size]="18" /> {{ t('mission.start') }}</button>
+            }
+            @if (canConfirm()) {
+              <button type="button" class="btn btn-success btn-block" [disabled]="busy()" (click)="confirmDone()"><app-icon name="check" [size]="18" /> {{ t('mission.confirmDone') }}</button>
+              @if (otherConfirmation()) { <p class="small muted">{{ t('mission.otherConfirmed') }}</p> }
+            } @else if (myConfirmation() && m.missionStatus !== 'COMPLETED') {
+              <p class="form-success"><app-icon name="check-circle" [size]="16" /> {{ t('mission.youConfirmed') }}</p>
+            }
+            @if (canReviewCancellation()) {
+              <p class="small">{{ t('mission.reviewCancelPrompt') }}</p>
+              <button type="button" class="btn btn-danger btn-block" [disabled]="busy()" (click)="reviewCancel(true)">{{ t('mission.approveCancel') }}</button>
+              <button type="button" class="btn btn-outline btn-block" [disabled]="busy()" (click)="reviewCancel(false)">{{ t('mission.refuseCancel') }}</button>
+            } @else if (m.missionStatus === 'CANCELLATION_PENDING') {
+              <p class="small muted">{{ t('mission.waitingReview') }}</p>
+            }
+            @if (canCancel()) {
+              <button type="button" class="btn btn-ghost btn-block danger" [disabled]="busy()" (click)="requestCancel()">{{ t('mission.requestCancel') }}</button>
+            }
+            @if (m.missionStatus === 'COMPLETED' || m.missionStatus === 'CANCELLED') {
+              <p class="small muted">{{ t('mission.closed') }}</p>
+            }
+          </section>
+          <section class="card card-pad">
+            <p class="lock"><app-icon name="message" [size]="18" /> {{ t('mission.contactNote') }}</p>
+          </section>
+        </aside>
+      </div>
+    }
+  </app-data-view>
+</ng-container>

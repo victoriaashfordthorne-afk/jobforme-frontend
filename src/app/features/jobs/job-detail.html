@@ -1,0 +1,172 @@
+<ng-container *transloco="let t">
+  @if (!auth.isAuthenticated()) {
+    <section class="page-hero slim"><div class="container"><h1>{{ t('detail.title') }}</h1></div></section>
+    <div class="container pad">
+      <div class="card">
+        <app-empty-state titleKey="jobs.gateTitle" messageKey="jobs.gateText" image="/images/categories/it-services.jpg">
+          <a routerLink="/login" [queryParams]="loginUrl()" class="btn btn-primary">{{ t('nav.login') }}</a>
+          <a routerLink="/register" class="btn btn-outline">{{ t('footer.createAccount') }}</a>
+        </app-empty-state>
+      </div>
+    </div>
+  } @else {
+    @switch (ctx.status()) {
+      @case ('loading') {
+        <app-loading-announcer />
+        @if (!inDashboard()) { <section class="page-hero slim"><div class="container"><div class="skeleton sk-title"></div></div></section> }
+        <div [class.container]="!inDashboard()" class="layout">
+          <div class="stack"><app-skeleton variant="block" /><app-skeleton variant="row" [count]="3" /></div>
+          <app-skeleton variant="block" />
+        </div>
+      }
+      @case ('error') {
+        <div [class.container]="!inDashboard()" class="pad">
+          <div class="card">
+            @if (ctx.error()?.status === 404) {
+              <app-empty-state titleKey="detail.notFoundTitle" messageKey="detail.notFoundText" image="/images/states/not-found.jpg">
+                <a [routerLink]="inDashboard() ? '/dashboard/provider/jobs' : '/jobs'" class="btn btn-primary">{{ t('detail.backToJobs') }}</a>
+              </app-empty-state>
+            } @else {
+              <app-error-state [messageKey]="ctx.error()?.messageKey ?? 'errors.network'" (retry)="ctx.reload()" />
+            }
+          </div>
+        </div>
+      }
+      @default {
+        @if (job(); as j) {
+          <section class="page-hero slim" [class.in-dash]="inDashboard()">
+            <div [class.container]="!inDashboard()" class="hero-in">
+              <nav class="breadcrumb" [attr.aria-label]="t('a11y.breadcrumb')">
+                @if (inDashboard()) {
+                  <a routerLink="/dashboard/provider">{{ t('shell.space.provider') }}</a> / <a routerLink="/dashboard/provider/jobs">{{ t('pjobs.title') }}</a>
+                } @else {
+                  <a routerLink="/">{{ t('nav.home') }}</a> / <a routerLink="/jobs">{{ t('nav.jobs') }}</a>
+                }
+                / <a [routerLink]="inDashboard() ? '/dashboard/provider/jobs' : '/jobs'" [queryParams]="{ category: j.category }">{{ t('category.' + j.category) }}</a>
+              </nav>
+              <div class="title-row">
+                <h1>{{ j.title }}</h1>
+                <app-status [value]="j.status" group="jobStatus" />
+              </div>
+              <p class="sub">
+                <span><app-icon name="map-pin" [size]="16" /> {{ j.neighborhood }}</span>
+                <span><app-icon name="clock" [size]="16" /> {{ t('detail.posted', { when: (j.createdAt | ago) }) }}</span>
+              </p>
+            </div>
+          </section>
+
+          <div [class.container]="!inDashboard()" class="layout">
+            <article class="main">
+              <figure class="photo card">
+                <img [src]="image()" [alt]="t('detail.photoAlt', { category: t('category.' + j.category) })" width="800" height="600" />
+              </figure>
+
+              <section class="card card-pad">
+                <h2 class="card-title">{{ t('detail.description') }}</h2>
+                <p class="desc">{{ j.description }}</p>
+              </section>
+
+              <section class="card card-pad">
+                <h2 class="card-title">{{ t('detail.details') }}</h2>
+                <dl class="facts">
+                  <div><dt><app-icon [name]="meta()!.icon" [size]="18" /> {{ t('jobs.category') }}</dt><dd>{{ t('category.' + j.category) }}</dd></div>
+                  <div><dt><app-icon name="wallet" [size]="18" /> {{ t('jobs.budget') }}</dt><dd class="amount">{{ j.budget | fcfa }}</dd></div>
+                  <div><dt><app-icon name="calendar" [size]="18" /> {{ t('detail.desiredDate') }}</dt><dd>{{ j.desiredDate | day }}</dd></div>
+                  <div><dt><app-icon name="map-pin" [size]="18" /> {{ t('detail.neighbourhood') }}</dt><dd>{{ j.neighborhood }}</dd></div>
+                  <div><dt><app-icon name="clock" [size]="18" /> {{ t('detail.published') }}</dt><dd>{{ j.createdAt | day }}</dd></div>
+                  <div><dt><app-icon name="calendar" [size]="18" /> {{ t('detail.expires') }}</dt><dd>{{ j.expiresAt | day }}</dd></div>
+                </dl>
+              </section>
+
+              <section class="card card-pad client">
+                <h2 class="card-title">{{ t('detail.client') }}</h2>
+                <div class="row">
+                  <app-avatar [name]="j.customer.fullName" [photo]="j.customer.profilePhoto" [size]="56" />
+                  <div><strong>{{ j.customer.fullName }}</strong><p class="muted small">{{ t('detail.clientNote') }}</p></div>
+                </div>
+                <p class="lock"><app-icon name="shield-check" [size]="18" /> {{ t('detail.contactLocked') }}</p>
+              </section>
+            </article>
+
+            <aside class="apply card" [attr.aria-label]="t('detail.applyPanel')">
+              @if (isOwner()) {
+                <div class="owner">
+                  <app-icon name="briefcase" [size]="26" />
+                  <strong>{{ t('detail.ownerTitle') }}</strong>
+                  <p>{{ t('detail.ownerText') }}</p>
+                  <a [routerLink]="['/dashboard/client/applications']" [queryParams]="{ job: j.id }" class="btn btn-primary btn-block">{{ t('detail.ownerManage') }}</a>
+                  <a [routerLink]="['/dashboard/client/jobs', j.id, 'edit']" class="btn btn-outline btn-block">{{ t('detail.ownerEdit') }}</a>
+                </div>
+              } @else if (!auth.isProvider()) {
+                <div class="owner">
+                  <app-icon name="wrench" [size]="26" />
+                  <strong>{{ t('detail.becomeTitle') }}</strong>
+                  <p>{{ t('detail.becomeText') }}</p>
+                  <a routerLink="/dashboard/provider/profile" class="btn btn-primary btn-block">{{ t('detail.becomeCta') }}</a>
+                </div>
+              } @else {
+                <div class="ap-head">
+                  <span class="ap-cost"><app-icon name="coins" [size]="20" /> {{ t('credits.count', { count: cost }) }}</span>
+                  <span class="ap-bal" [class.zero]="balance() < cost">{{ t('detail.balance', { count: balance() }) }}</span>
+                </div>
+
+                <ul class="checks" [attr.aria-label]="t('detail.checksLabel')">
+                  @for (c of checks(); track c.key) {
+                    <li [class.ok]="c.ok"><app-icon [name]="c.ok ? 'check-circle' : 'alert'" [size]="18" /> {{ t(c.key) }}</li>
+                  }
+                </ul>
+
+                @if (myApplication(); as a) {
+                  <div class="done" role="status">
+                    <app-icon name="check-circle" [size]="28" />
+                    <strong>{{ t('detail.appliedTitle') }}</strong>
+                    <app-status [value]="a.status" group="applicationStatus" />
+                    <p>{{ t('detail.appliedText') }}</p>
+                    <a [routerLink]="['/dashboard/provider/applications', a.id]" class="btn btn-outline btn-block">{{ t('detail.trackApplication') }}</a>
+                  </div>
+                } @else if (j.status !== 'ACTIVE' || isExpired()) {
+                  <p class="blocked"><app-icon name="ban" [size]="18" /> {{ t('detail.notActive') }}</p>
+                } @else if (!profileReady()) {
+                  <div class="empty-credits">
+                    <strong>{{ t('detail.profileTitle') }}</strong>
+                    <p>{{ t('detail.profileText') }}</p>
+                    <a routerLink="/dashboard/provider/profile" class="btn btn-primary btn-block">{{ t('detail.profileCta') }}</a>
+                  </div>
+                } @else if (balance() < cost) {
+                  <div class="empty-credits">
+                    <strong>{{ t('detail.noCreditsTitle') }}</strong>
+                    <p>{{ t('detail.noCreditsText') }}</p>
+                    <a routerLink="/dashboard/provider/credits" class="btn btn-yellow btn-block"><app-icon name="coins" [size]="18" /> {{ t('credits.topUp') }}</a>
+                  </div>
+                } @else {
+                  <div class="field">
+                    <label class="label" for="apply-msg">{{ t('detail.messageLabel') }} <span class="muted">({{ t('form.optional') }})</span></label>
+                    <textarea id="apply-msg" class="textarea" rows="4" [attr.maxlength]="messageMax" [value]="message()" (input)="message.set($any($event.target).value)"
+                              [placeholder]="t('detail.messagePlaceholder')" aria-describedby="msg-count"></textarea>
+                    <span class="hint" id="msg-count">{{ message().length }} / {{ messageMax }}</span>
+                  </div>
+                  @if (applyError()) { <p class="form-error" role="alert"><app-icon name="alert" [size]="16" /> {{ t(applyError()!) }}</p> }
+                  <button type="button" class="btn btn-primary btn-lg btn-block" [disabled]="applying()" [attr.aria-busy]="applying()" (click)="apply()">
+                    @if (applying()) { <span class="spinner" aria-hidden="true"></span> {{ t('detail.applying') }} } @else { <app-icon name="send" [size]="18" /> {{ t('detail.apply') }} }
+                  </button>
+                  <p class="hint center">{{ t('detail.profileAttached') }}</p>
+                }
+              }
+            </aside>
+          </div>
+
+          @if (ctx.data()?.similar?.length) {
+            <section [class.container]="!inDashboard()" class="similar" aria-labelledby="similar-title">
+              <h2 id="similar-title" class="section-title">{{ t('detail.similar') }}</h2>
+              <ul class="grid-cards list">
+                @for (s of ctx.data()!.similar; track s.id) {
+                  <li><app-job-card [job]="s" [link]="inDashboard() ? '/dashboard/provider/jobs' : '/jobs'" /></li>
+                }
+              </ul>
+            </section>
+          }
+        }
+      }
+    }
+  }
+</ng-container>

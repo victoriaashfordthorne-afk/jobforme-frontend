@@ -1,0 +1,62 @@
+{
+  "fr": {
+    "auth": {
+      "visualTitle": "Heureux de vous", "visualAccent": "revoir.",
+      "visual1": "Comptes vérifiés par SMS", "visual2": "Crédits et paiements suivis en temps réel", "visual3": "Contact direct après accord",
+      "loginTitle": "Connexion", "loginLead": "Accédez à votre espace client, prestataire ou administrateur.",
+      "byPhone": "Téléphone", "byEmail": "E-mail",
+      "email": "Adresse e-mail", "password": "Mot de passe", "showPw": "Afficher le mot de passe", "hidePw": "Masquer le mot de passe",
+      "loginCta": "Se connecter", "or": "ou", "google": "Continuer avec Google",
+      "noAccount": "Pas encore de compte ?", "createOne": "Créer un compte", "welcomeBack": "Bon retour, {name} !",
+      "regVisualTitle": "Rejoignez", "regVisualAccent": "JobForMe.",
+      "regVisual1": "Publiez vos annonces gratuitement", "regVisual2": "Proposez vos services dans votre quartier", "regVisual3": "Un seul compte pour les deux",
+      "step1": "Vos informations", "step2": "Vérification",
+      "registerTitle": "Créer un compte", "registerLead": "Quelques informations, puis nous vérifions votre numéro par SMS.",
+      "fullName": "Nom complet", "phone": "Numéro de téléphone", "phoneHint": "Un code de vérification sera envoyé par SMS à ce numéro.",
+      "pwHint": "Au moins 8 caractères.", "sendCode": "Recevoir le code",
+      "phoneTakenHelp": "Vous avez déjà un compte ?", "haveAccount": "Déjà inscrit ?",
+      "otpVisualTitle": "Votre numéro,", "otpVisualAccent": "votre sécurité.",
+      "otpRule1": "Le code est valable 10 minutes", "otpRule2": "3 essais maximum, puis blocage de 15 minutes", "otpRule3": "Nouveau code disponible après 60 secondes",
+      "otpTitle": "Vérification du numéro", "otpLead": "Saisissez le code à 6 chiffres envoyé au",
+      "otpLabel": "Code de vérification", "otpDigit": "Chiffre {n} du code",
+      "otpExpiresIn": "Le code expire dans {time}", "otpExpired": "Le code a expiré : demandez-en un nouveau.",
+      "resendIn": "Renvoyer le code dans {s} s", "resend": "Renvoyer le code", "verifyCta": "Vérifier et créer mon compte",
+      "changeDetails": "Modifier mes informations", "otpNoDraft": "Commencez par renseigner vos informations pour recevoir un code.",
+      "backToRegister": "Créer un compte", "accountCreated": "Bienvenue sur JobForMe, {name} !", "codeResent": "Un nouveau code vous a été envoyé.",
+      "googleVisualTitle": "Dernière étape", "googleVisualAccent": "avec Google.",
+      "googleWhy": "Chaque compte JobForMe est associé à un numéro de téléphone vérifié.",
+      "googleTitle": "Finaliser votre inscription", "googleLead": "Votre compte Google est confirmé. Vérifiez maintenant votre numéro de téléphone.",
+      "changePhone": "Changer de numéro", "backToLogin": "Retour à la connexion"
+    }
+  },
+  "en": {
+    "auth": {
+      "visualTitle": "Good to see you", "visualAccent": "again.",
+      "visual1": "Accounts verified by SMS", "visual2": "Credits and payments tracked in real time", "visual3": "Direct contact once agreed",
+      "loginTitle": "Sign in", "loginLead": "Access your customer, provider or administrator dashboard.",
+      "byPhone": "Phone", "byEmail": "Email",
+      "email": "Email address", "password": "Password", "showPw": "Show password", "hidePw": "Hide password",
+      "loginCta": "Sign in", "or": "or", "google": "Continue with Google",
+      "noAccount": "Don’t have an account yet?", "createOne": "Create an account", "welcomeBack": "Welcome back, {name}!",
+      "regVisualTitle": "Join", "regVisualAccent": "JobForMe.",
+      "regVisual1": "Post your jobs for free", "regVisual2": "Offer your services in your neighbourhood", "regVisual3": "One account for both",
+      "step1": "Your details", "step2": "Verification",
+      "registerTitle": "Create an account", "registerLead": "A few details, then we’ll verify your number by SMS.",
+      "fullName": "Full name", "phone": "Phone number", "phoneHint": "A verification code will be sent to this number by SMS.",
+      "pwHint": "At least 8 characters.", "sendCode": "Get the code",
+      "phoneTakenHelp": "Already have an account?", "haveAccount": "Already registered?",
+      "otpVisualTitle": "Your number,", "otpVisualAccent": "your security.",
+      "otpRule1": "The code is valid for 10 minutes", "otpRule2": "3 attempts, then a 15-minute block", "otpRule3": "A new code is available after 60 seconds",
+      "otpTitle": "Verify your number", "otpLead": "Enter the 6-digit code sent to",
+      "otpLabel": "Verification code", "otpDigit": "Digit {n} of the code",
+      "otpExpiresIn": "The code expires in {time}", "otpExpired": "The code has expired: request a new one.",
+      "resendIn": "Resend the code in {s} s", "resend": "Resend the code", "verifyCta": "Verify and create my account",
+      "changeDetails": "Edit my details", "otpNoDraft": "Start by entering your details to receive a code.",
+      "backToRegister": "Create an account", "accountCreated": "Welcome to JobForMe, {name}!", "codeResent": "A new code has been sent.",
+      "googleVisualTitle": "Last step", "googleVisualAccent": "with Google.",
+      "googleWhy": "Every JobForMe account is linked to a verified phone number.",
+      "googleTitle": "Finish signing up", "googleLead": "Your Google account is confirmed. Now verify your phone number.",
+      "changePhone": "Use another number", "backToLogin": "Back to sign in"
+    }
+  }
+}

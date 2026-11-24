@@ -1,0 +1,190 @@
+{
+  "fr": {
+    "cdash": {
+      "hello": "Bonjour, {name}", "sub": "Suivez vos annonces, comparez les candidatures et gérez vos missions.", "post": "Publier une annonce",
+      "kpi": { "activeJobs": "Annonces actives", "toReview": "Candidatures à traiter", "filled": "Annonces pourvues", "received": "Candidatures reçues" },
+      "emptyTitle": "Publiez votre première annonce", "emptyText": "Décrivez votre besoin en deux minutes : les prestataires de votre quartier pourront postuler.",
+      "pendingTitle": "Candidatures à traiter", "noPending": "Aucune candidature en attente pour le moment.", "latestJobs": "Mes dernières annonces"
+    },
+    "jform": {
+      "title": "Publier une annonce", "editTitle": "Modifier l’annonce",
+      "sub": "Décrivez précisément votre besoin : les prestataires de votre quartier pourront postuler.", "editSub": "Les modifications sont visibles immédiatement par les prestataires.",
+      "catLegend": "Catégorie du service", "titleLabel": "Titre de l’annonce", "titlePh": "Ex. : Réparer une fuite sous l’évier",
+      "descLabel": "Description", "descPh": "Précisez le travail attendu, le matériel disponible, l’accès, les horaires…",
+      "budgetLabel": "Budget indicatif", "budgetHint": "Montant que vous prévoyez de payer au prestataire.",
+      "tipsTitle": "Conseils pour une bonne annonce", "tip1": "Un titre court et précis attire plus de candidatures.", "tip2": "Indiquez le matériel déjà disponible et les contraintes d’accès.", "tip3": "Un budget réaliste aide les prestataires à se positionner.",
+      "free": "La publication est gratuite. Votre numéro reste masqué jusqu’à ce que vous acceptiez une candidature.",
+      "publishCta": "Publier l’annonce", "saveCta": "Enregistrer les modifications",
+      "publishedToast": "Votre annonce « {title} » est en ligne.", "updatedToast": "Annonce « {title} » mise à jour."
+    },
+    "myjobs": {
+      "title": "Mes annonces", "sub": "Toutes vos annonces, leur statut et les candidatures reçues.",
+      "filter": "Filtrer par statut", "all": "Toutes",
+      "col": { "job": "Annonce", "status": "Statut", "applications": "Candidatures", "actions": "Actions" },
+      "pending": "{count, plural, one {# en attente} other {# en attente}}", "viewApps": "Candidatures",
+      "editAria": "Modifier l’annonce {title}", "deleteAria": "Supprimer l’annonce {title}",
+      "emptyTitle": "Aucune annonce", "emptyText": "Vous n’avez pas encore d’annonce avec ce statut.",
+      "deleteTitle": "Supprimer cette annonce ?", "deleteText": "L’annonce « {title} » ne sera plus visible par les prestataires. Cette action est définitive.",
+      "delete": "Supprimer", "deletedToast": "Annonce supprimée."
+    },
+    "capps": {
+      "title": "Candidatures reçues", "sub": "Comparez les prestataires et choisissez celui qui réalisera votre mission.",
+      "jobFilter": "Annonce", "allJobs": "Toutes mes annonces", "statusFilter": "Filtrer par statut",
+      "for": "Pour", "viewProfile": "Voir la candidature", "accept": "Accepter", "reject": "Refuser",
+      "emptyTitle": "Aucune candidature", "emptyText": "Les candidatures apparaîtront ici dès que des prestataires postuleront.",
+      "acceptTitle": "Accepter cette candidature ?",
+      "acceptText": "{name} sera retenu pour « {title} ». L’annonce passera à « Pourvue », vos contacts seront partagés et les autres candidatures seront clôturées.",
+      "acceptedToast": "Candidature de {name} acceptée.",
+      "rejectTitle": "Refuser cette candidature ?", "rejectText": "{name} sera informé de votre décision. Le crédit utilisé pour postuler n’est pas restitué.",
+      "rejectedToast": "Candidature de {name} refusée."
+    },
+    "applicant": {
+      "title": "Détail de la candidature", "notFound": "Candidature introuvable", "notFoundText": "Cette candidature n’existe pas ou ne concerne pas vos annonces.",
+      "message": "Message du prestataire", "noMessage": "Aucun message joint à la candidature.", "appliedOn": "Candidature envoyée le {date}",
+      "forJob": "Annonce concernée",
+      "decideTitle": "Votre décision", "decideText": "En acceptant, l’annonce est pourvue et vos coordonnées sont partagées avec ce prestataire.",
+      "acceptedTitle": "Prestataire retenu", "acceptedText": "Démarrez la mission pour suivre son avancement et la confirmer à la fin.",
+      "openMission": "Ouvrir la mission", "startMission": "Démarrer la mission", "missionCreated": "Mission créée.",
+      "closedTitle": "Candidature clôturée", "closedText": "Statut : {status}.",
+      "privacy": "Les coordonnées du prestataire sont partagées après acceptation.", "publicProfile": "Voir le profil public"
+    },
+    "missions": {
+      "openLabel": "Ouvrir une mission par son numéro", "open": "Ouvrir",
+      "with": "Avec {name}", "for": "Pour {name}", "acceptedAgo": "acceptée {when}", "openMission": "Mission n° {id}",
+      "existsElsewhere": "Cette mission a déjà été créée. Ouvrez-la avec son numéro."
+    },
+    "cmissions": {
+      "title": "Mes missions", "sub": "Les prestataires retenus et l’avancement de chaque mission.",
+      "emptyTitle": "Aucune mission pour le moment", "emptyText": "Acceptez une candidature pour démarrer votre première mission."
+    },
+    "mission": {
+      "pageTitle": "Mission", "title": "Mission n° {id}", "progress": "Avancement de la mission",
+      "cancelledNote": "Cette mission a été annulée.", "details": "Informations", "number": "Numéro", "application": "Candidature",
+      "created": "Créée le", "started": "Démarrée le", "completed": "Terminée le", "updated": "Dernière mise à jour",
+      "confirmations": "Confirmation de fin", "customerConfirmed": "Confirmée par le client", "providerConfirmed": "Confirmée par le prestataire",
+      "cancellation": "Demande d’annulation", "cancelByYou": "Demande envoyée par vous.", "cancelByOther": "Demande envoyée par l’autre partie.", "cancelAnswer": "Réponse :",
+      "ratings": "Évaluations", "scoreAria": "{score} sur 5", "noRatingsYet": "Aucune évaluation pour le moment.", "ratingsLater": "Les évaluations seront possibles une fois la mission terminée.",
+      "yourRating": "Votre note", "comment": "Commentaire", "sendRating": "Envoyer l’évaluation", "pickScore": "Choisissez une note de 1 à 5.", "ratedToast": "Merci pour votre évaluation.",
+      "actions": "Actions", "start": "Démarrer la mission", "confirmDone": "Confirmer la fin",
+      "otherConfirmed": "L’autre partie a déjà confirmé la fin.", "youConfirmed": "Vous avez confirmé la fin. En attente de l’autre partie.",
+      "reviewCancelPrompt": "Une annulation a été demandée. Acceptez-vous ?",
+      "approveCancel": "Accepter l’annulation", "refuseCancel": "Refuser l’annulation", "waitingReview": "En attente de la réponse de l’autre partie.",
+      "requestCancel": "Demander l’annulation", "closed": "Cette mission est clôturée.",
+      "contactNote": "Coordonnez les détails pratiques directement avec l’autre partie.",
+      "startTitle": "Démarrer la mission ?", "startText": "Le statut passera à « En cours ».", "startedToast": "Mission démarrée.",
+      "doneTitle": "Confirmer la fin de la mission ?", "doneText": "La mission sera terminée lorsque le client et le prestataire auront confirmé.", "doneToast": "Votre confirmation est enregistrée.",
+      "cancelTitle": "Demander l’annulation ?", "cancelText": "L’autre partie devra accepter ou refuser votre demande.", "cancelReason": "Motif de l’annulation (obligatoire)",
+      "reasonRequired": "Indiquez le motif de l’annulation.", "cancelRequestedToast": "Demande d’annulation envoyée.",
+      "approveCancelTitle": "Accepter l’annulation ?", "refuseCancelTitle": "Refuser l’annulation ?",
+      "approveCancelText": "La mission sera définitivement annulée.", "refuseCancelText": "La mission reprendra son cours.",
+      "cancelResponse": "Votre réponse (facultatif)", "cancelledToast": "Mission annulée.", "cancelRefusedToast": "Annulation refusée, la mission continue."
+    },
+    "cpay": {
+      "title": "Paiements et remboursements", "sub": "Ce que vous payez sur JobForMe en tant que client.",
+      "freeTitle": "JobForMe est gratuit pour les clients", "freeText": "Vous ne payez jamais la plateforme. Le règlement du travail se fait directement entre vous et le prestataire.",
+      "f1": "Publier une annonce", "f2": "Recevoir et consulter les candidatures", "f3": "Accepter un prestataire et partager vos coordonnées", "f4": "Suivre et confirmer la mission", "f5": "Évaluer le prestataire",
+      "providerTitle": "Vous êtes aussi prestataire ?", "providerText": "Les achats de crédits, l’historique des paiements et les remboursements se gèrent depuis l’espace prestataire.",
+      "toCredits": "Mes crédits", "becomeProvider": "Devenir prestataire",
+      "safetyTitle": "Paiement du prestataire", "safetyText": "Convenez du montant et du moyen de paiement avec le prestataire avant le début de la mission, puis confirmez la fin uniquement lorsque le travail est réalisé."
+    },
+    "cprofile": {
+      "title": "Mon profil", "sub": "Vos informations et votre activité sur JobForMe.", "edit": "Modifier mon profil",
+      "memberSince": "Membre depuis le {date}", "jobsPosted": "Annonces publiées", "contact": "Coordonnées", "status": "Statut du compte",
+      "phonePrivate": "Votre numéro n’est visible qu’après l’acceptation d’une candidature.", "actions": "Actions rapides"
+    }
+  },
+  "en": {
+    "cdash": {
+      "hello": "Hello, {name}", "sub": "Track your jobs, compare applications and manage your ongoing work.", "post": "Post a job",
+      "kpi": { "activeJobs": "Active jobs", "toReview": "Applications to review", "filled": "Filled jobs", "received": "Applications received" },
+      "emptyTitle": "Post your first job", "emptyText": "Describe what you need in two minutes: providers in your neighbourhood will be able to apply.",
+      "pendingTitle": "Applications to review", "noPending": "No pending applications right now.", "latestJobs": "My latest jobs"
+    },
+    "jform": {
+      "title": "Post a job", "editTitle": "Edit job",
+      "sub": "Describe what you need clearly: providers in your neighbourhood will be able to apply.", "editSub": "Changes are visible to providers straight away.",
+      "catLegend": "Service category", "titleLabel": "Job title", "titlePh": "e.g. Fix a leak under the sink",
+      "descLabel": "Description", "descPh": "Describe the work, the equipment available, access, timing…",
+      "budgetLabel": "Indicative budget", "budgetHint": "The amount you plan to pay the provider.",
+      "tipsTitle": "Tips for a good job post", "tip1": "A short, precise title attracts more applications.", "tip2": "Mention the equipment already available and any access constraints.", "tip3": "A realistic budget helps providers decide.",
+      "free": "Posting is free. Your number stays hidden until you accept an application.",
+      "publishCta": "Post the job", "saveCta": "Save changes",
+      "publishedToast": "Your job “{title}” is live.", "updatedToast": "Job “{title}” updated."
+    },
+    "myjobs": {
+      "title": "My jobs", "sub": "All your jobs, their status and the applications received.",
+      "filter": "Filter by status", "all": "All",
+      "col": { "job": "Job", "status": "Status", "applications": "Applications", "actions": "Actions" },
+      "pending": "{count, plural, one {# pending} other {# pending}}", "viewApps": "Applications",
+      "editAria": "Edit job {title}", "deleteAria": "Delete job {title}",
+      "emptyTitle": "No jobs", "emptyText": "You don’t have any jobs with this status yet.",
+      "deleteTitle": "Delete this job?", "deleteText": "The job “{title}” will no longer be visible to providers. This can’t be undone.",
+      "delete": "Delete", "deletedToast": "Job deleted."
+    },
+    "capps": {
+      "title": "Applications received", "sub": "Compare providers and choose who will do your job.",
+      "jobFilter": "Job", "allJobs": "All my jobs", "statusFilter": "Filter by status",
+      "for": "For", "viewProfile": "View application", "accept": "Accept", "reject": "Decline",
+      "emptyTitle": "No applications", "emptyText": "Applications will appear here as soon as providers apply.",
+      "acceptTitle": "Accept this application?",
+      "acceptText": "{name} will be hired for “{title}”. The job will be marked “Filled”, your contact details will be shared and the other applications will be closed.",
+      "acceptedToast": "{name}’s application accepted.",
+      "rejectTitle": "Decline this application?", "rejectText": "{name} will be told your decision. The credit used to apply is not returned.",
+      "rejectedToast": "{name}’s application declined."
+    },
+    "applicant": {
+      "title": "Application details", "notFound": "Application not found", "notFoundText": "This application doesn’t exist or isn’t for one of your jobs.",
+      "message": "Provider’s message", "noMessage": "No message was attached to the application.", "appliedOn": "Applied on {date}",
+      "forJob": "Job",
+      "decideTitle": "Your decision", "decideText": "If you accept, the job is filled and your contact details are shared with this provider.",
+      "acceptedTitle": "Provider hired", "acceptedText": "Start the job to track its progress and confirm it at the end.",
+      "openMission": "Open the job", "startMission": "Start the job", "missionCreated": "Job started.",
+      "closedTitle": "Application closed", "closedText": "Status: {status}.",
+      "privacy": "The provider’s contact details are shared once you accept.", "publicProfile": "View public profile"
+    },
+    "missions": {
+      "openLabel": "Open a job by its number", "open": "Open",
+      "with": "With {name}", "for": "For {name}", "acceptedAgo": "accepted {when}", "openMission": "Job no. {id}",
+      "existsElsewhere": "This job has already been started. Open it with its number."
+    },
+    "cmissions": {
+      "title": "My jobs in progress", "sub": "The providers you hired and the progress of each job.",
+      "emptyTitle": "No jobs in progress yet", "emptyText": "Accept an application to start your first job."
+    },
+    "mission": {
+      "pageTitle": "Job", "title": "Job no. {id}", "progress": "Job progress",
+      "cancelledNote": "This job has been cancelled.", "details": "Details", "number": "Number", "application": "Application",
+      "created": "Created on", "started": "Started on", "completed": "Completed on", "updated": "Last updated",
+      "confirmations": "Completion confirmation", "customerConfirmed": "Confirmed by the customer", "providerConfirmed": "Confirmed by the provider",
+      "cancellation": "Cancellation request", "cancelByYou": "Request sent by you.", "cancelByOther": "Request sent by the other party.", "cancelAnswer": "Reply:",
+      "ratings": "Ratings", "scoreAria": "{score} out of 5", "noRatingsYet": "No ratings yet.", "ratingsLater": "Ratings open once the job is completed.",
+      "yourRating": "Your rating", "comment": "Comment", "sendRating": "Send rating", "pickScore": "Choose a rating from 1 to 5.", "ratedToast": "Thank you for your rating.",
+      "actions": "Actions", "start": "Start the job", "confirmDone": "Confirm completion",
+      "otherConfirmed": "The other party has already confirmed completion.", "youConfirmed": "You’ve confirmed completion. Waiting for the other party.",
+      "reviewCancelPrompt": "A cancellation has been requested. Do you agree?",
+      "approveCancel": "Accept cancellation", "refuseCancel": "Refuse cancellation", "waitingReview": "Waiting for the other party’s answer.",
+      "requestCancel": "Request cancellation", "closed": "This job is closed.",
+      "contactNote": "Arrange the practical details directly with the other party.",
+      "startTitle": "Start the job?", "startText": "The status will change to “In progress”.", "startedToast": "Job started.",
+      "doneTitle": "Confirm the job is finished?", "doneText": "The job is completed once both the customer and the provider have confirmed.", "doneToast": "Your confirmation has been recorded.",
+      "cancelTitle": "Request cancellation?", "cancelText": "The other party will need to accept or refuse your request.", "cancelReason": "Reason for cancelling (required)",
+      "reasonRequired": "Give a reason for the cancellation.", "cancelRequestedToast": "Cancellation request sent.",
+      "approveCancelTitle": "Accept the cancellation?", "refuseCancelTitle": "Refuse the cancellation?",
+      "approveCancelText": "The job will be permanently cancelled.", "refuseCancelText": "The job will continue.",
+      "cancelResponse": "Your reply (optional)", "cancelledToast": "Job cancelled.", "cancelRefusedToast": "Cancellation refused, the job continues."
+    },
+    "cpay": {
+      "title": "Payments and refunds", "sub": "What you pay on JobForMe as a customer.",
+      "freeTitle": "JobForMe is free for customers", "freeText": "You never pay the platform. You settle the work directly with the provider.",
+      "f1": "Posting a job", "f2": "Receiving and reviewing applications", "f3": "Hiring a provider and sharing your contact details", "f4": "Following and confirming the job", "f5": "Rating the provider",
+      "providerTitle": "Are you a provider too?", "providerText": "Credit purchases, payment history and refunds are managed from the provider space.",
+      "toCredits": "My credits", "becomeProvider": "Become a provider",
+      "safetyTitle": "Paying the provider", "safetyText": "Agree on the amount and payment method with the provider before the job starts, and only confirm completion once the work is done."
+    },
+    "cprofile": {
+      "title": "My profile", "sub": "Your details and your activity on JobForMe.", "edit": "Edit my profile",
+      "memberSince": "Member since {date}", "jobsPosted": "Jobs posted", "contact": "Contact details", "status": "Account status",
+      "phonePrivate": "Your number is only shown after you accept an application.", "actions": "Quick actions"
+    }
+  }
+}

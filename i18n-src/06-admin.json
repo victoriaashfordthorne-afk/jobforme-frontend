@@ -1,0 +1,242 @@
+{
+  "fr": {
+    "aover": {
+      "title": "Vue d’ensemble", "sub": "L’activité de la plateforme et les demandes à traiter.",
+      "users": "Utilisateurs inscrits", "usersHint": "{n, plural, =0 {aucun compte suspendu} one {# compte suspendu} other {# comptes suspendus}}",
+      "providers": "Prestataires actifs", "activeJobs": "Annonces actives", "filledHint": "{n, plural, =0 {aucune pourvue} one {# pourvue} other {# pourvues}}",
+      "revenue": "Revenus encaissés", "creditsSold": "Crédits vendus",
+      "toHandle": "À traiter", "pendingRefunds": "Remboursements à examiner", "approvedRefunds": "Remboursements à effectuer",
+      "pendingPhones": "Changements de numéro", "pendingPayments": "Paiements en attente",
+      "latestPayments": "Derniers paiements", "newUsers": "Nouveaux inscrits"
+    },
+    "ausers": {
+      "title": "Utilisateurs", "sub": "Tous les comptes de la plateforme.",
+      "search": "Rechercher", "searchPh": "Nom, e-mail ou téléphone…", "role": "Rôle", "status": "Statut",
+      "empty": "Aucun utilisateur ne correspond.", "count": "{count, plural, one {# utilisateur} other {# utilisateurs}}",
+      "col": { "user": "Utilisateur", "joined": "Inscription" }, "manage": "Gérer"
+    },
+    "auser": {
+      "title": "Fiche utilisateur", "account": "Compte", "id": "Identifiant", "history": "Historique des suspensions",
+      "suspendedOn": "Suspendu le {date} par {by}", "until": "Jusqu’au {date}", "reactivatedOn": "Réactivé le {date}",
+      "active": "En cours", "ended": "Terminée", "noHistory": "Aucune suspension enregistrée.",
+      "adminProtected": "Les comptes administrateurs ne peuvent pas être suspendus depuis cet écran.",
+      "suspendTitle": "Suspendre le compte", "suspendText": "L’utilisateur ne pourra plus se connecter. Le motif est enregistré dans le journal d’audit.",
+      "reason": "Motif de la suspension", "endsAt": "Fin de la suspension", "endsHint": "Laissez vide pour une suspension sans date de fin.",
+      "suspend": "Suspendre", "suspendConfirm": "Suspendre ce compte ?", "suspendConfirmText": "Le compte de {name} sera suspendu immédiatement.",
+      "suspendedToast": "Compte de {name} suspendu.",
+      "reactivateTitle": "Réactiver le compte", "reactivateText": "L’utilisateur pourra de nouveau se connecter.", "reactivate": "Réactiver",
+      "reactivateConfirm": "Le compte de {name} sera réactivé.", "reactivatedToast": "Compte de {name} réactivé."
+    },
+    "ajobs": {
+      "title": "Annonces", "sub": "Modération des annonces publiées.", "searchPh": "Titre, client, quartier ou numéro…",
+      "empty": "Aucune annonce avec ce statut.", "suspend": "Suspendre", "reactivate": "Réactiver",
+      "suspendTitle": "Suspendre cette annonce ?", "suspendText": "« {title} » ne sera plus visible par les prestataires.", "reason": "Motif (obligatoire)",
+      "suspendedToast": "Annonce suspendue.", "reactivateTitle": "Réactiver cette annonce ?", "reactivateText": "« {title} » sera de nouveau visible.", "reactivatedToast": "Annonce réactivée."
+    },
+    "amissions": {
+      "title": "Missions", "sub": "Les annonces pour lesquelles un prestataire a été retenu.",
+      "engaged": "Missions engagées", "open": "Annonces ouvertes", "fillRate": "Taux d’annonces pourvues",
+      "listTitle": "Annonces pourvues", "listText": "Chaque annonce pourvue correspond à une candidature acceptée et à une mission entre le client et le prestataire.",
+      "published": "Publiée le", "empty": "Aucune annonce pourvue pour le moment."
+    },
+    "aprov": {
+      "title": "Prestataires", "sub": "Profils prestataires, statut et solde de crédits.", "empty": "Aucun profil avec ce statut.",
+      "col": { "profile": "Profil" }, "since": "Créé le {date}", "account": "Compte", "adjust": "Crédits",
+      "suspend": "Suspendre", "suspendTitle": "Suspendre ce profil prestataire ?", "suspendText": "Le profil n° {id} ne pourra plus postuler aux annonces.", "suspendedToast": "Profil prestataire suspendu."
+    },
+    "apay": {
+      "title": "Paiements", "sub": "Toutes les transactions d’achat de crédits.", "export": "Exporter en CSV",
+      "revenue": "Revenus encaissés", "failedOrCancelled": "Échoués ou annulés",
+      "searchPh": "Référence ou numéro…", "allStatuses": "Tous les statuts", "allOperators": "Tous les opérateurs", "from": "Du", "to": "Au",
+      "col": { "ref": "Référence", "credits": "Crédits", "paid": "Confirmé le" }, "empty": "Aucun paiement ne correspond."
+    },
+    "arefunds": {
+      "title": "Remboursements", "sub": "Examen et suivi des demandes de remboursement.", "empty": "Aucune demande avec ce statut.",
+      "item": "Demande n° {id} · paiement n° {payment}", "requested": "Demandée le {date}", "reviewed": "examinée le {date}", "response": "Réponse :",
+      "approve": "Approuver", "reject": "Refuser", "complete": "Marquer comme remboursé",
+      "approveTitle": "Approuver ce remboursement ?", "rejectTitle": "Refuser ce remboursement ?",
+      "approveText": "Le remboursement de {amount} FCFA devra ensuite être effectué puis marqué comme remboursé.", "rejectText": "Le prestataire sera informé du refus. Un motif est obligatoire.",
+      "approvedToast": "Remboursement approuvé.", "rejectedToast": "Remboursement refusé.",
+      "completeTitle": "Confirmer le remboursement ?", "completeText": "Confirmez que {amount} FCFA ont bien été remboursés.", "completedToast": "Remboursement clôturé."
+    },
+    "apack": {
+      "title": "Packs de crédits", "sub": "Les offres de crédits proposées aux prestataires.", "new": "Nouveau pack",
+      "empty": "Aucun pack de crédits", "emptyText": "Créez un premier pack pour permettre aux prestataires d’acheter des crédits.",
+      "name": "Nom", "credits": "Crédits", "price": "Prix", "perCredit": "Prix par crédit",
+      "active": "Actif", "inactive": "Inactif", "edit": "Modifier", "activate": "Activer", "deactivate": "Désactiver",
+      "editTitle": "Modifier le pack", "newTitle": "Nouveau pack", "description": "Description", "activeLabel": "Pack visible par les prestataires", "save": "Enregistrer",
+      "helpTitle": "Gérer les packs", "helpText": "Seuls les packs actifs sont proposés aux prestataires. La désactivation n’affecte pas les achats déjà effectués.",
+      "savedToast": "Pack enregistré.",
+      "activateTitle": "Activer ce pack ?", "activateText": "« {name} » sera proposé aux prestataires.",
+      "deactivateTitle": "Désactiver ce pack ?", "deactivateText": "« {name} » ne sera plus proposé aux prestataires."
+    },
+    "aadj": {
+      "title": "Ajustements de crédits", "sub": "Ajouter ou retirer des crédits à un prestataire, avec un motif enregistré.",
+      "noProviders": "Aucun profil prestataire pour le moment.",
+      "formTitle": "Nouvel ajustement", "provider": "Prestataire", "current": "Solde actuel : {count, plural, one {# crédit} other {# crédits}}",
+      "direction": "Opération", "add": "Ajouter des crédits", "remove": "Retirer des crédits", "amount": "Nombre de crédits", "reason": "Motif (obligatoire)",
+      "apply": "Appliquer l’ajustement", "done": "Ajustement de {amount} crédit(s) appliqué. Nouveau solde : {balance}.",
+      "recent": "Derniers ajustements", "noHistory": "Aucun ajustement enregistré.",
+      "confirmTitle": "Confirmer l’ajustement", "confirmAdd": "Ajouter {amount} crédit(s) au profil n° {id} ?", "confirmRemove": "Retirer {amount} crédit(s) au profil n° {id} ?",
+      "doneToast": "Ajustement enregistré."
+    },
+    "aaudit": {
+      "title": "Journal d’audit", "sub": "Toutes les actions sensibles effectuées par les administrateurs.",
+      "searchPh": "Description, cible ou administrateur…", "action": "Action", "allActions": "Toutes les actions",
+      "admin": "Administrateur", "allAdmins": "Tous les administrateurs", "target": "Cible", "description": "Description", "ip": "Adresse IP",
+      "empty": "Aucune action enregistrée."
+    },
+    "anotif": {
+      "title": "Notifications et demandes", "sub": "Les demandes des utilisateurs à valider et vos notifications.",
+      "phoneTitle": "Changements de numéro", "ps": { "PENDING": "À traiter", "APPROVED": "Approuvés", "REJECTED": "Refusés" },
+      "phoneEmpty": "Aucune demande.", "verified": "Nouveau numéro vérifié", "unverified": "Nouveau numéro non vérifié", "requested": "Demandé le {date}",
+      "mine": "Mes notifications",
+      "approveTitle": "Approuver le changement ?", "rejectTitle": "Refuser le changement ?",
+      "approveText": "Le numéro {phone} deviendra le numéro de connexion de l’utilisateur.", "rejectText": "L’ancien numéro restera actif.",
+      "reviewedToast": "Demande traitée."
+    },
+    "astats": {
+      "title": "Statistiques", "sub": "Les indicateurs clés de la plateforme, calculés à partir des données enregistrées.",
+      "period": "Période", "days": "{count} jours", "all": "Depuis le début",
+      "newUsers": "Nouveaux inscrits", "newJobs": "Annonces publiées", "fillRate": "Annonces pourvues", "revenue": "Revenus", "creditsSold": "Crédits vendus",
+      "revenueByMonth": "Revenus par mois", "revenueAria": "Histogramme des revenus mensuels, total {total}", "viewData": "Afficher les données", "month": "Mois",
+      "noRevenue": "Aucun paiement confirmé sur la période.",
+      "usersByRole": "Utilisateurs par rôle", "providersActive": "{n, plural, =0 {Aucun prestataire actif} one {# prestataire actif} other {# prestataires actifs}}",
+      "jobsByCategory": "Annonces par catégorie", "jobsByStatus": "Annonces par statut", "payments": "Paiements par statut et par opérateur"
+    },
+    "asettings": {
+      "title": "Paramètres de la plateforme", "sub": "Les règles actuellement appliquées par JobForMe.",
+      "credits": "Crédits", "applicationCost": "Coût d’une candidature", "welcome": "Crédits de bienvenue à l’activation",
+      "otp": "Vérification par SMS", "otpValidity": "Validité du code", "otpAttempts": "Essais autorisés", "otpBlock": "Blocage après échecs", "otpResend": "Délai avant renvoi",
+      "jobs": "Annonces", "jobExpiry": "Durée de publication", "titleMax": "Longueur du titre", "messageMax": "Message de candidature", "skillsMax": "Compétences par prestataire",
+      "security": "Sécurité", "session": "Durée d’une session", "passwordMin": "Longueur minimale du mot de passe",
+      "minutes": "{n} minutes", "seconds": "{n} secondes", "days": "{n} jours", "attempts": "{n} essais", "chars": "{n} caractères", "skills": "{n} au maximum",
+      "manageTitle": "Paramètres gérés ici", "manageText": "Les packs de crédits et les ajustements de solde se gèrent directement depuis l’administration.",
+      "changeTitle": "Modifier une règle", "changeText": "Les autres valeurs sont définies au niveau du serveur. Pour en modifier une, adressez la demande à l’équipe technique JobForMe."
+    },
+    "aprofile": {
+      "title": "Mon profil administrateur", "sub": "Vos informations et vos dernières actions d’administration.",
+      "actions": "Actions enregistrées", "since": "Compte créé le", "myActivity": "Mes dernières actions", "noActivity": "Aucune action enregistrée pour le moment."
+    }
+  },
+  "en": {
+    "aover": {
+      "title": "Overview", "sub": "Platform activity and requests to handle.",
+      "users": "Registered users", "usersHint": "{n, plural, =0 {no suspended accounts} one {# suspended account} other {# suspended accounts}}",
+      "providers": "Active providers", "activeJobs": "Active jobs", "filledHint": "{n, plural, =0 {none filled} one {# filled} other {# filled}}",
+      "revenue": "Revenue collected", "creditsSold": "Credits sold",
+      "toHandle": "To handle", "pendingRefunds": "Refunds to review", "approvedRefunds": "Refunds to pay out",
+      "pendingPhones": "Phone number changes", "pendingPayments": "Pending payments",
+      "latestPayments": "Latest payments", "newUsers": "New members"
+    },
+    "ausers": {
+      "title": "Users", "sub": "Every account on the platform.",
+      "search": "Search", "searchPh": "Name, email or phone…", "role": "Role", "status": "Status",
+      "empty": "No users match.", "count": "{count, plural, one {# user} other {# users}}",
+      "col": { "user": "User", "joined": "Joined" }, "manage": "Manage"
+    },
+    "auser": {
+      "title": "User record", "account": "Account", "id": "ID", "history": "Suspension history",
+      "suspendedOn": "Suspended on {date} by {by}", "until": "Until {date}", "reactivatedOn": "Reactivated on {date}",
+      "active": "Active", "ended": "Ended", "noHistory": "No suspensions recorded.",
+      "adminProtected": "Administrator accounts can’t be suspended from this screen.",
+      "suspendTitle": "Suspend the account", "suspendText": "The user won’t be able to sign in. The reason is recorded in the audit log.",
+      "reason": "Reason for suspension", "endsAt": "End of suspension", "endsHint": "Leave empty for a suspension with no end date.",
+      "suspend": "Suspend", "suspendConfirm": "Suspend this account?", "suspendConfirmText": "{name}’s account will be suspended immediately.",
+      "suspendedToast": "{name}’s account suspended.",
+      "reactivateTitle": "Reactivate the account", "reactivateText": "The user will be able to sign in again.", "reactivate": "Reactivate",
+      "reactivateConfirm": "{name}’s account will be reactivated.", "reactivatedToast": "{name}’s account reactivated."
+    },
+    "ajobs": {
+      "title": "Jobs", "sub": "Moderating published jobs.", "searchPh": "Title, customer, neighbourhood or number…",
+      "empty": "No jobs with this status.", "suspend": "Suspend", "reactivate": "Reactivate",
+      "suspendTitle": "Suspend this job?", "suspendText": "“{title}” will no longer be visible to providers.", "reason": "Reason (required)",
+      "suspendedToast": "Job suspended.", "reactivateTitle": "Reactivate this job?", "reactivateText": "“{title}” will be visible again.", "reactivatedToast": "Job reactivated."
+    },
+    "amissions": {
+      "title": "Jobs in progress", "sub": "Jobs for which a provider has been hired.",
+      "engaged": "Jobs under way", "open": "Open jobs", "fillRate": "Share of jobs filled",
+      "listTitle": "Filled jobs", "listText": "Each filled job corresponds to an accepted application and a job between the customer and the provider.",
+      "published": "Posted on", "empty": "No filled jobs yet."
+    },
+    "aprov": {
+      "title": "Providers", "sub": "Provider profiles, status and credit balance.", "empty": "No profiles with this status.",
+      "col": { "profile": "Profile" }, "since": "Created on {date}", "account": "Account", "adjust": "Credits",
+      "suspend": "Suspend", "suspendTitle": "Suspend this provider profile?", "suspendText": "Profile no. {id} will no longer be able to apply for jobs.", "suspendedToast": "Provider profile suspended."
+    },
+    "apay": {
+      "title": "Payments", "sub": "Every credit purchase transaction.", "export": "Export as CSV",
+      "revenue": "Revenue collected", "failedOrCancelled": "Failed or cancelled",
+      "searchPh": "Reference or number…", "allStatuses": "All statuses", "allOperators": "All operators", "from": "From", "to": "To",
+      "col": { "ref": "Reference", "credits": "Credits", "paid": "Confirmed on" }, "empty": "No payments match."
+    },
+    "arefunds": {
+      "title": "Refunds", "sub": "Reviewing and tracking refund requests.", "empty": "No requests with this status.",
+      "item": "Request no. {id} · payment no. {payment}", "requested": "Requested on {date}", "reviewed": "reviewed on {date}", "response": "Reply:",
+      "approve": "Approve", "reject": "Decline", "complete": "Mark as refunded",
+      "approveTitle": "Approve this refund?", "rejectTitle": "Decline this refund?",
+      "approveText": "The refund of {amount} FCFA must then be paid out and marked as refunded.", "rejectText": "The provider will be told. A reason is required.",
+      "approvedToast": "Refund approved.", "rejectedToast": "Refund declined.",
+      "completeTitle": "Confirm the refund?", "completeText": "Confirm that {amount} FCFA has been refunded.", "completedToast": "Refund closed."
+    },
+    "apack": {
+      "title": "Credit packs", "sub": "The credit offers available to providers.", "new": "New pack",
+      "empty": "No credit packs", "emptyText": "Create a first pack so providers can buy credits.",
+      "name": "Name", "credits": "Credits", "price": "Price", "perCredit": "Price per credit",
+      "active": "Active", "inactive": "Inactive", "edit": "Edit", "activate": "Activate", "deactivate": "Deactivate",
+      "editTitle": "Edit pack", "newTitle": "New pack", "description": "Description", "activeLabel": "Pack visible to providers", "save": "Save",
+      "helpTitle": "Managing packs", "helpText": "Only active packs are offered to providers. Deactivating a pack doesn’t affect purchases already made.",
+      "savedToast": "Pack saved.",
+      "activateTitle": "Activate this pack?", "activateText": "“{name}” will be offered to providers.",
+      "deactivateTitle": "Deactivate this pack?", "deactivateText": "“{name}” will no longer be offered to providers."
+    },
+    "aadj": {
+      "title": "Credit adjustments", "sub": "Add or remove credits for a provider, with a recorded reason.",
+      "noProviders": "No provider profiles yet.",
+      "formTitle": "New adjustment", "provider": "Provider", "current": "Current balance: {count, plural, one {# credit} other {# credits}}",
+      "direction": "Operation", "add": "Add credits", "remove": "Remove credits", "amount": "Number of credits", "reason": "Reason (required)",
+      "apply": "Apply adjustment", "done": "Adjustment of {amount} credit(s) applied. New balance: {balance}.",
+      "recent": "Latest adjustments", "noHistory": "No adjustments recorded.",
+      "confirmTitle": "Confirm the adjustment", "confirmAdd": "Add {amount} credit(s) to profile no. {id}?", "confirmRemove": "Remove {amount} credit(s) from profile no. {id}?",
+      "doneToast": "Adjustment recorded."
+    },
+    "aaudit": {
+      "title": "Audit log", "sub": "Every sensitive action taken by administrators.",
+      "searchPh": "Description, target or administrator…", "action": "Action", "allActions": "All actions",
+      "admin": "Administrator", "allAdmins": "All administrators", "target": "Target", "description": "Description", "ip": "IP address",
+      "empty": "No actions recorded."
+    },
+    "anotif": {
+      "title": "Notifications and requests", "sub": "User requests to approve and your notifications.",
+      "phoneTitle": "Phone number changes", "ps": { "PENDING": "To handle", "APPROVED": "Approved", "REJECTED": "Declined" },
+      "phoneEmpty": "No requests.", "verified": "New number verified", "unverified": "New number not verified", "requested": "Requested on {date}",
+      "mine": "My notifications",
+      "approveTitle": "Approve the change?", "rejectTitle": "Decline the change?",
+      "approveText": "{phone} will become the user’s sign-in number.", "rejectText": "The old number stays active.",
+      "reviewedToast": "Request handled."
+    },
+    "astats": {
+      "title": "Statistics", "sub": "The platform’s key figures, calculated from recorded data.",
+      "period": "Period", "days": "{count} days", "all": "All time",
+      "newUsers": "New members", "newJobs": "Jobs posted", "fillRate": "Jobs filled", "revenue": "Revenue", "creditsSold": "Credits sold",
+      "revenueByMonth": "Revenue per month", "revenueAria": "Bar chart of monthly revenue, total {total}", "viewData": "Show the data", "month": "Month",
+      "noRevenue": "No confirmed payments in this period.",
+      "usersByRole": "Users by role", "providersActive": "{n, plural, =0 {No active providers} one {# active provider} other {# active providers}}",
+      "jobsByCategory": "Jobs by category", "jobsByStatus": "Jobs by status", "payments": "Payments by status and operator"
+    },
+    "asettings": {
+      "title": "Platform settings", "sub": "The rules JobForMe currently applies.",
+      "credits": "Credits", "applicationCost": "Cost of one application", "welcome": "Welcome credits on activation",
+      "otp": "SMS verification", "otpValidity": "Code validity", "otpAttempts": "Attempts allowed", "otpBlock": "Block after failures", "otpResend": "Wait before resending",
+      "jobs": "Jobs", "jobExpiry": "Listing duration", "titleMax": "Title length", "messageMax": "Application message", "skillsMax": "Skills per provider",
+      "security": "Security", "session": "Session length", "passwordMin": "Minimum password length",
+      "minutes": "{n} minutes", "seconds": "{n} seconds", "days": "{n} days", "attempts": "{n} attempts", "chars": "{n} characters", "skills": "up to {n}",
+      "manageTitle": "Settings managed here", "manageText": "Credit packs and balance adjustments are managed directly from the administration.",
+      "changeTitle": "Changing a rule", "changeText": "The other values are set on the server. To change one, send the request to the JobForMe technical team."
+    },
+    "aprofile": {
+      "title": "My administrator profile", "sub": "Your details and your latest administration actions.",
+      "actions": "Actions recorded", "since": "Account created on", "myActivity": "My latest actions", "noActivity": "No actions recorded yet."
+    }
+  }
+}
