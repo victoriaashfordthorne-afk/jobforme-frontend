@@ -8,10 +8,11 @@ import { AuthStore } from '../../core/auth/auth.store';
 import { SessionData } from '../../core/auth/session-data';
 import { loadState } from '../../core/data/load-state';
 import { MissionRegistry } from '../../core/data/mission-registry';
-import { normalisePhone, phoneValidator } from '../../core/forms/validators';
+import { normalisePhone, operatorTransactionIdValidator, phoneValidator } from '../../core/forms/validators';
 import { AppError } from '../../core/http/error.interceptor';
 import {
-  ApplicationStatus, CreditPackageResponse, JobApplicationResponse, JobResponse, PaymentMethod, PaymentResponse, ProviderProfileResponse,
+  ApplicationStatus, CreditPackageResponse, JobApplicationResponse, JobResponse, PaymentInstructionsResponse, PaymentMethod,
+  PaymentResponse, ProviderProfileResponse, RefundResponse,
 } from '../../core/models/api.models';
 import { CATEGORIES, NEIGHBOURHOODS, jobImage } from '../../core/models/categories';
 import { ConfirmService } from '../../core/ui/confirm.service';
@@ -559,8 +560,6 @@ export class ApplicationDetail {
 /* ======================================================================
    Page 29 — Credits and credit history (+ Mobile Money purchase, refunds)
    ====================================================================== */
-const PAYMENTS_KEY = 'jfm.payments';
-
 @Component({
   selector: 'app-credits',
   imports: [ReactiveFormsModule, TranslocoDirective, Icon, StatusBadge, DayPipe, AgoPipe, FcfaPipe, FieldError, DataView, PageHeader, Pager],
@@ -586,6 +585,16 @@ const PAYMENTS_KEY = 'jfm.payments';
     .tx-amt { font-family: var(--font-display); font-weight: 800; color: var(--navy-700); }
     .tx-amt.plus { color: var(--success); }
     .refund-form { display: grid; gap: 12px; margin-top: 12px; }
+    .method.off { opacity: .55; cursor: not-allowed; }
+    .notice { display: flex; gap: 8px; align-items: flex-start; padding: 12px; border-radius: 12px; background: var(--sky-50); color: var(--navy-700); margin: 0 0 12px; }
+    .negative { margin: -8px 0 20px; }
+    .pay-panel { border: 2px solid var(--blue-600); }
+    .steps { display: grid; gap: 10px; padding-left: 20px; margin: 8px 0 16px; }
+    .account { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 8px 0; padding: 12px; border-radius: 12px; background: var(--sky-50); }
+    .account dt { color: var(--muted, #5b6b80); }
+    .account dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+    .pre { white-space: pre-line; }
+    .proof-form { display: grid; gap: 12px; }
   `,
 })
 export class Credits {
@@ -601,53 +610,72 @@ export class Credits {
     balance: this.api.balance(),
     transactions: this.api.transactions().pipe(map((l) => [...l].sort((a, b) => time(b.createdAt) - time(a.createdAt)))),
     packages: this.api.activePackages().pipe(catchError(() => of([] as CreditPackageResponse[]))),
-    refunds: this.api.myRefunds().pipe(catchError(() => of([]))),
+    refunds: this.api.myRefunds().pipe(catchError(() => of([] as RefundResponse[]))),
+    payments: this.api.myPayments().pipe(
+      map((l) => [...l].sort((a, b) => time(b.createdAt) - time(a.createdAt))),
+      catchError(() => of([] as PaymentResponse[]))),
+    instructions: this.api.paymentInstructions().pipe(catchError(() => of([] as PaymentInstructionsResponse[]))),
   }));
+  protected readonly methods: PaymentMethod[] = ['MTN_MOBILE_MONEY', 'ORANGE_MONEY'];
   protected readonly selected = signal<CreditPackageResponse | null>(null);
   protected readonly method = signal<PaymentMethod>('MTN_MOBILE_MONEY');
   protected readonly paying = signal(false);
   protected readonly payError = signal<string | null>(null);
   protected readonly submitted = signal(false);
   protected readonly payForm = this.fb.nonNullable.group({ phone: [this.auth.user()?.phoneNumber ?? '+237 ', [Validators.required, phoneValidator]] });
-  protected readonly payments = signal<PaymentResponse[]>([]);
+  protected readonly payments = computed(() => this.data.data()?.payments ?? []);
   protected readonly checking = signal<number | null>(null);
   protected readonly txPage = signal(1);
   protected readonly txPages = computed(() => pageCount(this.data.data()?.transactions.length ?? 0, 10));
   protected readonly txVisible = computed(() => pageSlice(this.data.data()?.transactions ?? [], this.txPage(), 10));
+  protected readonly anyMethodAvailable = computed(() => this.methods.some((m) => this.isAvailable(m)));
+
+  /** The pending payment whose "how to pay" panel is open. */
+  protected readonly activeId = signal<number | null>(null);
+  protected readonly active = computed(() => this.payments().find((p) => p.id === this.activeId()) ?? null);
+  protected readonly proofForm = this.fb.nonNullable.group({ txId: ['', [Validators.required, operatorTransactionIdValidator]] });
+  protected readonly proofSubmitted = signal(false);
+  protected readonly sendingProof = signal(false);
+  protected readonly proofError = signal<string | null>(null);
 
   protected readonly refundForm = this.fb.nonNullable.group({
     paymentId: [null as number | null, Validators.required],
-    reason: ['', [Validators.required, Validators.maxLength(500)]],
+    reason: ['', [Validators.required, Validators.maxLength(1000)]],
   });
   protected readonly refundSubmitted = signal(false);
   protected readonly refunding = signal(false);
-  protected readonly refundable = computed(() => this.payments().filter((p) => p.paymentStatus === 'SUCCESSFUL'));
+  /** Successful payments without a refund request yet (one request per payment, ever). */
+  protected readonly refundable = computed(() => {
+    const requested = new Set((this.data.data()?.refunds ?? []).map((r) => r.paymentId));
+    return this.payments().filter((p) => p.paymentStatus === 'SUCCESSFUL' && !requested.has(p.id));
+  });
 
-  constructor() {
-    this.payments.set(this.readPayments());
-    // Refresh the status of payments started from this browser.
-    for (const p of this.payments()) if (p.paymentStatus === 'PENDING') this.check(p, true);
+  protected instructionsFor(m: PaymentMethod): PaymentInstructionsResponse | undefined {
+    return this.data.data()?.instructions.find((i) => i.paymentMethod === m);
   }
-
-  private storeKey() { return `${PAYMENTS_KEY}.${this.auth.user()?.userId ?? 'anon'}`; }
-  private readPayments(): PaymentResponse[] {
-    try { return JSON.parse(localStorage.getItem(this.storeKey()) ?? '[]') as PaymentResponse[]; } catch { return []; }
+  protected isAvailable(m: PaymentMethod): boolean {
+    return this.instructionsFor(m)?.available === true;
   }
-  private savePayments(list: PaymentResponse[]) {
-    this.payments.set(list);
-    try { localStorage.setItem(this.storeKey(), JSON.stringify(list.slice(0, 50))); } catch { /* per-visit only */ }
+  /** Instructions in the interface language, falling back to the other language. */
+  protected instructionText(i: PaymentInstructionsResponse | undefined): string | null {
+    if (!i) return null;
+    return this.transloco.getActiveLang() === 'en' ? (i.instructionsEn ?? i.instructionsFr) : (i.instructionsFr ?? i.instructionsEn);
   }
 
   protected choose(p: CreditPackageResponse) {
     this.selected.set(p);
     this.payError.set(null);
+    if (!this.isAvailable(this.method())) {
+      const first = this.methods.find((m) => this.isAvailable(m));
+      if (first) this.method.set(first);
+    }
     setTimeout(() => document.getElementById('pay-phone')?.focus());
   }
 
   protected async pay() {
     this.submitted.set(true);
     const pack = this.selected();
-    if (!pack || this.payForm.invalid || this.paying()) return;
+    if (!pack || this.payForm.invalid || this.paying() || !this.isAvailable(this.method())) return;
     const phone = normalisePhone(this.payForm.getRawValue().phone);
     const r = await this.confirm.ask({
       titleKey: 'credits.confirmTitle', messageKey: 'credits.confirmText',
@@ -660,23 +688,46 @@ export class Credits {
       next: (p) => {
         this.paying.set(false);
         this.selected.set(null);
-        this.savePayments([p, ...this.payments().filter((x) => x.id !== p.id)]);
+        this.submitted.set(false);
         this.toast.info('credits.paymentCreated', { ref: p.transactionReference });
+        this.data.reload();
+        this.open(p);
       },
       error: (e: AppError) => { this.paying.set(false); this.payError.set(e.messageKey); },
     });
   }
 
-  protected check(p: PaymentResponse, silent = false) {
+  /** Opens the payment panel: where to send the money and the form for the operator transaction ID. */
+  protected open(p: PaymentResponse) {
+    this.activeId.set(p.id);
+    this.proofSubmitted.set(false);
+    this.proofError.set(null);
+    this.proofForm.reset({ txId: p.operatorTransactionId ?? '' });
+    setTimeout(() => document.getElementById('pay-panel')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  }
+
+  protected submitProof() {
+    this.proofSubmitted.set(true);
+    const p = this.active();
+    if (!p || this.proofForm.invalid || this.sendingProof()) return;
+    this.sendingProof.set(true);
+    this.proofError.set(null);
+    this.api.submitProof(p.id, { operatorTransactionId: this.proofForm.getRawValue().txId.trim() }).subscribe({
+      next: () => { this.sendingProof.set(false); this.toast.success('credits.proofSent'); this.data.reload(); },
+      error: (e: AppError) => { this.sendingProof.set(false); this.proofError.set(e.messageKey); },
+    });
+  }
+
+  protected check(p: PaymentResponse) {
     this.checking.set(p.id);
     this.api.payment(p.id).subscribe({
       next: (u) => {
         this.checking.set(null);
-        this.savePayments(this.payments().map((x) => (x.id === u.id ? u : x)));
-        if (u.paymentStatus === 'SUCCESSFUL') { this.session.refreshCredits(); this.data.reload(); }
-        if (!silent) this.toast.info('credits.statusIs', { status: this.transloco.translate('paymentStatus.' + u.paymentStatus) });
+        if (u.paymentStatus === 'SUCCESSFUL') this.session.refreshCredits();
+        this.data.reload();
+        this.toast.info('credits.statusIs', { status: this.transloco.translate('paymentStatus.' + u.paymentStatus) });
       },
-      error: (e: AppError) => { this.checking.set(null); if (!silent) this.toast.error(e.messageKey); },
+      error: (e: AppError) => { this.checking.set(null); this.toast.error(e.messageKey); },
     });
   }
 

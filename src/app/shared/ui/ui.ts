@@ -139,6 +139,7 @@ export class FieldError {
     if (e['max']) return { key: 'form.max', params: { n: e['max'].max } };
     if (e['phone']) return { key: 'form.phone', params: {} };
     if (e['otp']) return { key: 'form.otp', params: {} };
+    if (e['txId']) return { key: 'form.txId', params: {} };
     if (e['pattern']) return { key: 'form.pattern', params: {} };
     if (e['mismatch']) return { key: 'form.mismatch', params: {} };
     if (e['future']) return { key: 'form.future', params: {} };

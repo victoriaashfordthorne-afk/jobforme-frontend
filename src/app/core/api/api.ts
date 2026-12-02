@@ -8,9 +8,11 @@ import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
 import { APP_CONFIG } from '../config/app-config';
 import {
-  AdminAuditLogResponse, AuthenticationResponse, CreditAdjustmentRequest, CreditPackageRequest, CreditPackageResponse,
+  AdminAuditLogResponse, AuthenticationResponse, CancelRefundRequest, CompleteRefundRequest, ConfirmPaymentRequest,
+  CreditAdjustmentRequest, CreditPackageRequest, CreditPackageResponse, DeleteJobRequest, RejectPaymentRequest,
   CreditTransactionResponse, JobApplicationResponse, JobRequest, JobResponse, JobStatus, MissionFull, NotificationResponse,
-  OtpRequest, OtpSendResponse, OtpVerificationRequest, PaymentRequest, PaymentResponse, PaymentStatus, PhoneChangeResponse,
+  OtpRequest, OtpSendResponse, OtpVerificationRequest, PaymentInstructionsResponse, PaymentProofRequest,
+  PaymentRequest, PaymentResponse, PaymentStatus, PhoneChangeResponse,
   ProviderProfileRequest, ProviderProfileResponse, ProviderStatus, ProviderSummary, RatingRequest, RatingResponse,
   RefundRequest, RefundResponse, RefundReviewRequest, RefundStatus, RegistrationRequest, UserProfileUpdateRequest,
   UserResponse, UserSuspensionRequest, UserSuspensionResponse,
@@ -36,6 +38,14 @@ export class AuthApi extends Api {
   /** POST /api/auth/login — email + password */
   login(email: string, password: string): Observable<AuthenticationResponse> {
     return this.http.post<AuthenticationResponse>(`${this.base}/auth/login`, { email, password });
+  }
+  /** POST /api/auth/google/exchange — one-time code from /auth/google/callback → JWT */
+  exchangeGoogleCode(code: string): Observable<AuthenticationResponse> {
+    return this.http.post<AuthenticationResponse>(`${this.base}/auth/google/exchange`, { code });
+  }
+  /** POST /api/auth/google/link — proves ownership of the existing account (its password); needs the Google session cookie */
+  linkGoogleAccount(password: string): Observable<AuthenticationResponse> {
+    return this.http.post<AuthenticationResponse>(`${this.base}/auth/google/link`, { password }, { withCredentials: true });
   }
   /** POST /api/auth/google/complete-registration — needs the OAuth2 session cookie */
   completeGoogleRegistration(phoneNumber: string, otpCode: string): Observable<AuthenticationResponse> {
@@ -156,10 +166,20 @@ export class CreditsApi extends Api {
   transactions(): Observable<CreditTransactionResponse[]> { return this.http.get<CreditTransactionResponse[]>(`${this.base}/credits/me/transactions`); }
   /** GET /api/credit-packages/active */
   activePackages(): Observable<CreditPackageResponse[]> { return this.http.get<CreditPackageResponse[]>(`${this.base}/credit-packages/active`); }
-  /** POST /api/payments — creates a PENDING payment */
+  /** GET /api/payments/instructions — official MTN / Orange account per method (null until configured) */
+  paymentInstructions(): Observable<PaymentInstructionsResponse[]> {
+    return this.http.get<PaymentInstructionsResponse[]>(`${this.base}/payments/instructions`);
+  }
+  /** POST /api/payments — creates a PENDING manual payment (503 while the method is not configured) */
   initPayment(body: PaymentRequest): Observable<PaymentResponse> { return this.http.post<PaymentResponse>(`${this.base}/payments`, body); }
+  /** GET /api/payments/me — newest first */
+  myPayments(): Observable<PaymentResponse[]> { return this.http.get<PaymentResponse[]>(`${this.base}/payments/me`); }
   /** GET /api/payments/{id} */
   payment(id: number): Observable<PaymentResponse> { return this.http.get<PaymentResponse>(`${this.base}/payments/${id}`); }
+  /** PATCH /api/payments/{id}/proof — the MTN / Orange transaction ID (can be corrected while pending) */
+  submitProof(id: number, body: PaymentProofRequest): Observable<PaymentResponse> {
+    return this.http.patch<PaymentResponse>(`${this.base}/payments/${id}/proof`, body);
+  }
   /** POST /api/refunds */
   requestRefund(body: RefundRequest): Observable<RefundResponse> { return this.http.post<RefundResponse>(`${this.base}/refunds`, body); }
   /** GET /api/refunds/me */
@@ -199,6 +219,10 @@ export class AdminApi extends Api {
   jobsByStatus(s: JobStatus): Observable<JobResponse[]> { return this.http.get<JobResponse[]>(`${this.a}/jobs/status/${s}`); }
   suspendJob(id: number, reason: string): Observable<JobResponse> { return this.http.patch<JobResponse>(`${this.a}/jobs/${id}/suspend`, null, { params: { reason } }); }
   reactivateJob(id: number): Observable<JobResponse> { return this.http.patch<JobResponse>(`${this.a}/jobs/${id}/reactivate`, null); }
+  /** DELETE /api/admin/jobs/{id} — soft delete; pending applicants get their credit back */
+  deleteJob(id: number, body: DeleteJobRequest): Observable<JobResponse> {
+    return this.http.delete<JobResponse>(`${this.a}/jobs/${id}`, { body });
+  }
 
   packages(): Observable<CreditPackageResponse[]> { return this.http.get<CreditPackageResponse[]>(`${this.base}/credit-packages`); }
   createPackage(body: CreditPackageRequest): Observable<CreditPackageResponse> { return this.http.post<CreditPackageResponse>(`${this.a}/credit-packages`, body); }
@@ -209,12 +233,27 @@ export class AdminApi extends Api {
 
   payments(): Observable<PaymentResponse[]> { return this.http.get<PaymentResponse[]>(`${this.a}/payments`); }
   paymentsByStatus(s: PaymentStatus): Observable<PaymentResponse[]> { return this.http.get<PaymentResponse[]>(`${this.a}/payments/status/${s}`); }
+  /** PATCH /api/admin/payments/{id}/confirm — adds the credits once */
+  confirmPayment(id: number, body: ConfirmPaymentRequest): Observable<PaymentResponse> {
+    return this.http.patch<PaymentResponse>(`${this.a}/payments/${id}/confirm`, body);
+  }
+  /** PATCH /api/admin/payments/{id}/reject */
+  rejectPayment(id: number, body: RejectPaymentRequest): Observable<PaymentResponse> {
+    return this.http.patch<PaymentResponse>(`${this.a}/payments/${id}/reject`, body);
+  }
 
   refunds(): Observable<RefundResponse[]> { return this.http.get<RefundResponse[]>(`${this.a}/refunds`); }
   refundsByStatus(s: RefundStatus): Observable<RefundResponse[]> { return this.http.get<RefundResponse[]>(`${this.a}/refunds/status/${s}`); }
+  /** PATCH /api/admin/refunds/{id}/review — a reason is required for both decisions */
   reviewRefund(id: number, body: RefundReviewRequest): Observable<RefundResponse> { return this.http.patch<RefundResponse>(`${this.a}/refunds/${id}/review`, body); }
-  /** PATCH /api/refunds/{id}/complete — after the money has actually been returned */
-  completeRefund(id: number): Observable<RefundResponse> { return this.http.patch<RefundResponse>(`${this.base}/refunds/${id}/complete`, null); }
+  /** PATCH /api/refunds/{id}/complete — after the money has actually been sent back */
+  completeRefund(id: number, body: CompleteRefundRequest): Observable<RefundResponse> {
+    return this.http.patch<RefundResponse>(`${this.base}/refunds/${id}/complete`, body);
+  }
+  /** PATCH /api/refunds/{id}/cancel — an approved refund, before any money was sent */
+  cancelRefund(id: number, body: CancelRefundRequest): Observable<RefundResponse> {
+    return this.http.patch<RefundResponse>(`${this.base}/refunds/${id}/cancel`, body);
+  }
 
   auditLogs(): Observable<AdminAuditLogResponse[]> { return this.http.get<AdminAuditLogResponse[]>(`${this.a}/audit-logs`); }
 

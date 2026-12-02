@@ -37,6 +37,8 @@ export const routes: Routes = [
       { path: 'register', title: 'auth.registerTitle', canMatch: [guestGuard], loadComponent: () => auth().then((m) => m.Register) },
       { path: 'register/verify', title: 'auth.otpTitle', canMatch: [guestGuard], loadComponent: () => auth().then((m) => m.VerifyOtp) },
       { path: 'auth/google', title: 'auth.googleTitle', loadComponent: () => auth().then((m) => m.GoogleComplete) },
+      { path: 'auth/google/callback', title: 'auth.googleTitle', loadComponent: () => auth().then((m) => m.GoogleCallback) },
+      { path: 'auth/google/link', title: 'auth.googleLinkTitle', canMatch: [guestGuard], loadComponent: () => auth().then((m) => m.GoogleLink) },
       { path: 'session-expired', title: 'system.sessionTitle', loadComponent: () => import('./features/system/system-pages').then((m) => m.SessionExpired) },
     ],
   },

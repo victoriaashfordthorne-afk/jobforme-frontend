@@ -91,6 +91,35 @@ const MESSAGE_KEYS: Record<string, string> = {
   'This request has already been reviewed.': 'apiErr.alreadyReviewed',
   'Credit adjustment cannot be zero.': 'apiErr.adjustmentZero',
   'Credit deduction must be greater than zero.': 'apiErr.adjustmentZero',
+
+  // Manual Mobile Money payments, refunds and job removal (backend steps 3 to 7)
+  'This transaction ID has already been used.': 'apiErr.txIdUsed',
+  'The transaction ID must contain 4 to 100 letters, digits or . - _ / characters.': 'apiErr.txIdFormat',
+  'The transaction ID can only be changed while the payment is pending.': 'apiErr.paymentNotPending',
+  'Only pending payments can be marked as failed.': 'apiErr.paymentNotPending',
+  'Only pending payments can be marked as successful.': 'apiErr.paymentNotPending',
+  'An operator transaction ID is required to confirm this payment.': 'apiErr.txIdRequired',
+  'You cannot submit a transaction ID for another provider\'s payment.': 'apiErr.notYours',
+  'You are not authorized to access this payment.': 'apiErr.notYours',
+  'Only a successful payment can be refunded.': 'apiErr.refundNotAllowed',
+  'You cannot request a refund for another provider\'s payment.': 'apiErr.notYours',
+  'Only approved refunds can be completed.': 'apiErr.refundNotApproved',
+  'This refund has already been completed with different details.': 'apiErr.refundDifferent',
+  'Only approved refunds can be cancelled.': 'apiErr.refundNotCancellable',
+  'A pending refund request cannot be cancelled; reject it instead.': 'apiErr.refundNotCancellable',
+  'A reason for approving the refund is required.': 'apiErr.reasonRequired',
+  'A reason for cancelling the refund is required.': 'apiErr.reasonRequired',
+  'A reason for the decision is required.': 'apiErr.reasonRequired',
+  'A reason for deleting the job is required.': 'apiErr.reasonRequired',
+  'This job has an accepted provider and cannot be deleted.': 'apiErr.jobHasAccepted',
+  'Only administrators can perform this operation.': 'apiErr.notAdmin',
+  'The verification SMS could not be sent. Please try again later.': 'apiErr.smsUnavailable',
+
+  // Linking Google to an existing account (ownership proven with its password)
+  'Incorrect password.': 'apiErr.linkWrongPassword',
+  'Too many incorrect passwords. Please sign in with Google again.': 'apiErr.linkTooMany',
+  'Your Google sign-in has expired. Please sign in with Google again.': 'apiErr.googleSession',
+  'This account has no password, so it cannot be linked here. Sign in with your usual method.': 'apiErr.linkNoPassword',
 };
 
 /** Messages that start with a fixed prefix followed by an id. */
@@ -99,6 +128,11 @@ const PREFIX_KEYS: [string, string][] = [
   ['Payment not found', 'apiErr.paymentNotFound'],
   ['User not found', 'apiErr.userNotFound'],
   ['Provider profile not found', 'apiErr.noProviderProfile'],
+  ['Payment by ', 'apiErr.paymentUnavailable'],
+  ['The amount received does not match', 'apiErr.amountMismatch'],
+  ['The amount refunded must equal', 'apiErr.refundAmountMismatch'],
+  ['Refunds are only made in', 'apiErr.refundCurrency'],
+  ['Your credit balance is ', 'apiErr.negativeBalance'],
 ];
 
 export function keyForApiMessage(message: string | undefined | null): string | null {

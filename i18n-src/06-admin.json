@@ -31,7 +31,10 @@
       "title": "Annonces", "sub": "Modération des annonces publiées.", "searchPh": "Titre, client, quartier ou numéro…",
       "empty": "Aucune annonce avec ce statut.", "suspend": "Suspendre", "reactivate": "Réactiver",
       "suspendTitle": "Suspendre cette annonce ?", "suspendText": "« {title} » ne sera plus visible par les prestataires.", "reason": "Motif (obligatoire)",
-      "suspendedToast": "Annonce suspendue.", "reactivateTitle": "Réactiver cette annonce ?", "reactivateText": "« {title} » sera de nouveau visible.", "reactivatedToast": "Annonce réactivée."
+      "suspendedToast": "Annonce suspendue.", "reactivateTitle": "Réactiver cette annonce ?", "reactivateText": "« {title} » sera de nouveau visible.", "reactivatedToast": "Annonce réactivée.",
+      "delete": "Supprimer", "deleteTitle": "Supprimer cette annonce ?",
+      "deleteText": "« {title} » sera retirée. Les prestataires dont la candidature est en attente récupèrent leur crédit et sont prévenus. Impossible si un prestataire a déjà été retenu.",
+      "deletedToast": "Annonce supprimée, candidatures en attente remboursées."
     },
     "amissions": {
       "title": "Missions", "sub": "Les annonces pour lesquelles un prestataire a été retenu.",
@@ -48,16 +51,34 @@
       "title": "Paiements", "sub": "Toutes les transactions d’achat de crédits.", "export": "Exporter en CSV",
       "revenue": "Revenus encaissés", "failedOrCancelled": "Échoués ou annulés",
       "searchPh": "Référence ou numéro…", "allStatuses": "Tous les statuts", "allOperators": "Tous les opérateurs", "from": "Du", "to": "Au",
-      "col": { "ref": "Référence", "credits": "Crédits", "paid": "Confirmé le" }, "empty": "Aucun paiement ne correspond."
+      "col": { "ref": "Référence", "credits": "Crédits", "paid": "Confirmé le", "operatorId": "ID opérateur" }, "empty": "Aucun paiement ne correspond.",
+      "review": "Vérifier", "details": "Détails", "reviewTitle": "Vérifier le paiement {ref}",
+      "payerPhone": "Numéro du payeur", "submittedId": "ID transmis par le prestataire", "noIdYet": "Pas encore transmis",
+      "reviewHint": "Vérifiez sur le relevé MTN ou Orange que le montant exact a été reçu avec cet identifiant avant de confirmer. Les crédits sont ajoutés une seule fois.",
+      "verifiedId": "ID de transaction vérifié", "verifiedIdHint": "Laissez l’ID du prestataire, ou corrigez-le avec celui du relevé.",
+      "amountReceived": "Montant reçu (XAF)", "note": "Note (facultative)",
+      "confirm": "Confirmer le paiement", "reject": "Rejeter",
+      "confirmTitle": "Confirmer ce paiement ?", "confirmText": "Le paiement {ref} sera validé et {count, plural, one {# crédit sera ajouté} other {# crédits seront ajoutés}} au prestataire.",
+      "confirmedToast": "Paiement confirmé, crédits ajoutés.",
+      "rejectTitle": "Rejeter ce paiement ?", "rejectText": "Le paiement {ref} sera marqué comme échoué. Le prestataire verra le motif.",
+      "rejectReason": "Motif du rejet (5 caractères minimum)", "rejectReasonShort": "Le motif doit contenir au moins 5 caractères.",
+      "rejectedToast": "Paiement rejeté."
     },
     "arefunds": {
       "title": "Remboursements", "sub": "Examen et suivi des demandes de remboursement.", "empty": "Aucune demande avec ce statut.",
       "item": "Demande n° {id} · paiement n° {payment}", "requested": "Demandée le {date}", "reviewed": "examinée le {date}", "response": "Réponse :",
-      "approve": "Approuver", "reject": "Refuser", "complete": "Marquer comme remboursé",
+      "approve": "Approuver", "reject": "Refuser", "complete": "Enregistrer le remboursement",
       "approveTitle": "Approuver ce remboursement ?", "rejectTitle": "Refuser ce remboursement ?",
-      "approveText": "Le remboursement de {amount} FCFA devra ensuite être effectué puis marqué comme remboursé.", "rejectText": "Le prestataire sera informé du refus. Un motif est obligatoire.",
+      "approveText": "Un motif est obligatoire. Le remboursement de {amount} FCFA devra ensuite être envoyé puis enregistré ; les crédits ne changent qu’à ce moment.", "rejectText": "Le prestataire sera informé du refus. Un motif est obligatoire.",
       "approvedToast": "Remboursement approuvé.", "rejectedToast": "Remboursement refusé.",
-      "completeTitle": "Confirmer le remboursement ?", "completeText": "Confirmez que {amount} FCFA ont bien été remboursés.", "completedToast": "Remboursement clôturé."
+      "completeTitle": "Enregistrer le remboursement ?", "completeText": "Confirmez que {amount} FCFA ont bien été renvoyés. {credits, plural, one {# crédit sera retiré} other {# crédits seront retirés}} du solde du prestataire (il peut devenir négatif).", "completedToast": "Remboursement enregistré, crédits retirés.",
+      "completeCta": "Confirmer l’envoi", "completeHint": "Remboursement total uniquement, en XAF, par le même opérateur que le paiement. Saisissez l’ID de la transaction de renvoi.",
+      "payoutId": "ID de transaction du renvoi", "amountSent": "Montant renvoyé", "currency": "Devise",
+      "cancel": "Annuler le remboursement", "cancelTitle": "Annuler ce remboursement approuvé ?",
+      "cancelText": "À utiliser seulement si aucun montant n’a été envoyé ({amount} FCFA). Les crédits ne changent pas. Un motif est obligatoire.",
+      "cancelReason": "Motif de l’annulation (obligatoire)", "cancelledToast": "Remboursement annulé.",
+      "paymentRef": "Paiement {ref} · {credits, plural, one {# crédit} other {# crédits}} à retirer si remboursé",
+      "completedInfo": "Renvoyé :", "cancelledInfo": "Annulé :"
     },
     "apack": {
       "title": "Packs de crédits", "sub": "Les offres de crédits proposées aux prestataires.", "new": "Nouveau pack",
@@ -151,7 +172,10 @@
       "title": "Jobs", "sub": "Moderating published jobs.", "searchPh": "Title, customer, neighbourhood or number…",
       "empty": "No jobs with this status.", "suspend": "Suspend", "reactivate": "Reactivate",
       "suspendTitle": "Suspend this job?", "suspendText": "“{title}” will no longer be visible to providers.", "reason": "Reason (required)",
-      "suspendedToast": "Job suspended.", "reactivateTitle": "Reactivate this job?", "reactivateText": "“{title}” will be visible again.", "reactivatedToast": "Job reactivated."
+      "suspendedToast": "Job suspended.", "reactivateTitle": "Reactivate this job?", "reactivateText": "“{title}” will be visible again.", "reactivatedToast": "Job reactivated.",
+      "delete": "Delete", "deleteTitle": "Delete this job?",
+      "deleteText": "“{title}” will be removed. Providers with a pending application get their credit back and are notified. Not possible once a provider has been accepted.",
+      "deletedToast": "Job deleted; pending applications refunded."
     },
     "amissions": {
       "title": "Jobs in progress", "sub": "Jobs for which a provider has been hired.",
@@ -168,16 +192,34 @@
       "title": "Payments", "sub": "Every credit purchase transaction.", "export": "Export as CSV",
       "revenue": "Revenue collected", "failedOrCancelled": "Failed or cancelled",
       "searchPh": "Reference or number…", "allStatuses": "All statuses", "allOperators": "All operators", "from": "From", "to": "To",
-      "col": { "ref": "Reference", "credits": "Credits", "paid": "Confirmed on" }, "empty": "No payments match."
+      "col": { "ref": "Reference", "credits": "Credits", "paid": "Confirmed on", "operatorId": "Operator ID" }, "empty": "No payments match.",
+      "review": "Review", "details": "Details", "reviewTitle": "Review payment {ref}",
+      "payerPhone": "Payer’s number", "submittedId": "ID sent by the provider", "noIdYet": "Not sent yet",
+      "reviewHint": "Check on the MTN or Orange statement that the exact amount was received with this ID before confirming. Credits are added only once.",
+      "verifiedId": "Verified transaction ID", "verifiedIdHint": "Keep the provider’s ID, or correct it with the one on the statement.",
+      "amountReceived": "Amount received (XAF)", "note": "Note (optional)",
+      "confirm": "Confirm payment", "reject": "Reject",
+      "confirmTitle": "Confirm this payment?", "confirmText": "Payment {ref} will be confirmed and {count, plural, one {# credit} other {# credits}} added to the provider.",
+      "confirmedToast": "Payment confirmed, credits added.",
+      "rejectTitle": "Reject this payment?", "rejectText": "Payment {ref} will be marked as failed. The provider will see the reason.",
+      "rejectReason": "Reason for rejection (at least 5 characters)", "rejectReasonShort": "The reason must be at least 5 characters long.",
+      "rejectedToast": "Payment rejected."
     },
     "arefunds": {
       "title": "Refunds", "sub": "Reviewing and tracking refund requests.", "empty": "No requests with this status.",
       "item": "Request no. {id} · payment no. {payment}", "requested": "Requested on {date}", "reviewed": "reviewed on {date}", "response": "Reply:",
-      "approve": "Approve", "reject": "Decline", "complete": "Mark as refunded",
+      "approve": "Approve", "reject": "Decline", "complete": "Record the refund",
       "approveTitle": "Approve this refund?", "rejectTitle": "Decline this refund?",
-      "approveText": "The refund of {amount} FCFA must then be paid out and marked as refunded.", "rejectText": "The provider will be told. A reason is required.",
+      "approveText": "A reason is required. The refund of {amount} FCFA must then be sent and recorded; credits only change at that point.", "rejectText": "The provider will be told. A reason is required.",
       "approvedToast": "Refund approved.", "rejectedToast": "Refund declined.",
-      "completeTitle": "Confirm the refund?", "completeText": "Confirm that {amount} FCFA has been refunded.", "completedToast": "Refund closed."
+      "completeTitle": "Record the refund?", "completeText": "Confirm that {amount} FCFA has been sent back. {credits, plural, one {# credit} other {# credits}} will be removed from the provider’s balance (it may become negative).", "completedToast": "Refund recorded, credits removed.",
+      "completeCta": "Confirm it was sent", "completeHint": "Full refunds only, in XAF, through the same operator as the payment. Enter the transaction ID of the money sent back.",
+      "payoutId": "Payout transaction ID", "amountSent": "Amount sent back", "currency": "Currency",
+      "cancel": "Cancel the refund", "cancelTitle": "Cancel this approved refund?",
+      "cancelText": "Use this only if no money was sent ({amount} FCFA). Credits don’t change. A reason is required.",
+      "cancelReason": "Reason for cancelling (required)", "cancelledToast": "Refund cancelled.",
+      "paymentRef": "Payment {ref} · {credits, plural, one {# credit} other {# credits}} to remove if refunded",
+      "completedInfo": "Sent back:", "cancelledInfo": "Cancelled:"
     },
     "apack": {
       "title": "Credit packs", "sub": "The credit offers available to providers.", "new": "New pack",

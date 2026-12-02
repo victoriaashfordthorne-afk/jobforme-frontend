@@ -8,7 +8,10 @@ import { Observable, firstValueFrom } from 'rxjs';
 import { authGuard, guestGuard, providerOnly } from './auth/role.guard';
 import { AuthStore } from './auth/auth.store';
 import { APP_CONFIG, appConfigValue } from './config/app-config';
-import { normalisePhone, notPastDate, otpValidator, phoneValidator, requiredText } from './forms/validators';
+import { AdminApi, AuthApi, CreditsApi } from './api/api';
+import {
+  normaliseOperatorTransactionId, normalisePhone, notPastDate, operatorTransactionIdValidator, otpValidator, phoneValidator, requiredText,
+} from './forms/validators';
 import { keyForApiMessage } from './http/api-messages';
 import { authInterceptor } from './http/auth.interceptor';
 import { AppError, errorInterceptor } from './http/error.interceptor';
@@ -141,13 +144,36 @@ describe('AuthStore and guards', () => {
     expect(TestBed.inject(Router).serializeUrl(result as UrlTree)).toBe('/login?returnUrl=%2Fadmin');
   });
 
-  it('keeps customers out of the admin space and lets admins in', () => {
+  it('keeps customers out of the admin space and lets admins in', async () => {
     const store = TestBed.inject(AuthStore);
+    const ctrl = TestBed.inject(HttpTestingController);
     store.signIn(session(['CUSTOMER']));
-    const denied = TestBed.runInInjectionContext(() => authGuard('ADMIN')({} as never, []));
-    expect(TestBed.inject(Router).serializeUrl(denied as UrlTree)).toBe('/dashboard/client');
+    const denied = firstValueFrom(TestBed.runInInjectionContext(() => authGuard('ADMIN')({} as never, [])) as Observable<boolean | UrlTree>);
+    // The guard checks the current roles with the backend before refusing.
+    ctrl.expectOne('/api/users/me').flush({ id: 7, fullName: 'A', phoneNumber: '+237690000101', email: 'a@b.cm', roles: ['CUSTOMER'] });
+    expect(TestBed.inject(Router).serializeUrl((await denied) as UrlTree)).toBe('/dashboard/client');
     store.signIn(session(['ADMIN']));
     expect(TestBed.runInInjectionContext(() => authGuard('ADMIN')({} as never, []))).toBe(true);
+  });
+
+  it('lets in an account made administrator after signing in (roles re-read from the backend)', async () => {
+    const store = TestBed.inject(AuthStore);
+    const ctrl = TestBed.inject(HttpTestingController);
+    store.signIn(session(['CUSTOMER'])); // saved before the account became ADMIN
+    const result = firstValueFrom(TestBed.runInInjectionContext(() => authGuard('ADMIN')({} as never, [])) as Observable<boolean | UrlTree>);
+    ctrl.expectOne('/api/users/me').flush({ id: 7, fullName: 'A', phoneNumber: '+237690000101', email: 'a@b.cm', roles: ['CUSTOMER', 'ADMIN'] });
+    expect(await result).toBe(true);
+    expect(store.isAdmin()).toBe(true);
+    expect(store.homeUrl()).toBe('/admin');
+  });
+
+  it('refuses the admin space when the role check fails', async () => {
+    const store = TestBed.inject(AuthStore);
+    const ctrl = TestBed.inject(HttpTestingController);
+    store.signIn(session(['CUSTOMER']));
+    const result = firstValueFrom(TestBed.runInInjectionContext(() => authGuard('ADMIN')({} as never, [])) as Observable<boolean | UrlTree>);
+    ctrl.expectOne('/api/users/me').flush({ message: 'boom' }, { status: 500, statusText: 'Server Error' });
+    expect(TestBed.inject(Router).serializeUrl((await result) as UrlTree)).toBe('/dashboard/client');
   });
 
   it('redirects signed-in users away from login and registration', () => {
@@ -210,6 +236,95 @@ describe('HTTP interceptors', () => {
     const err = (await p.catch((e) => e)) as AppError;
     expect(err.messageKey).toBe('errors.unauthorized');
     expect(store.isAuthenticated()).toBe(false);
+  });
+});
+
+describe('API calls match the Spring Boot endpoints', () => {
+  beforeEach(() => { setup(); sessionStorage.clear(); });
+
+  it('provider payments: instructions, start, history, transaction ID', () => {
+    const api = TestBed.inject(CreditsApi);
+    const ctrl = TestBed.inject(HttpTestingController);
+    api.paymentInstructions().subscribe();
+    expect(ctrl.expectOne('/api/payments/instructions').request.method).toBe('GET');
+    api.initPayment({ creditPackageId: 3, paymentMethod: 'ORANGE_MONEY', paymentPhoneNumber: '+237690000101' }).subscribe();
+    const init = ctrl.expectOne('/api/payments');
+    expect(init.request.method).toBe('POST');
+    expect(init.request.body).toEqual({ creditPackageId: 3, paymentMethod: 'ORANGE_MONEY', paymentPhoneNumber: '+237690000101' });
+    api.myPayments().subscribe();
+    expect(ctrl.expectOne('/api/payments/me').request.method).toBe('GET');
+    api.submitProof(9, { operatorTransactionId: 'MP240101.1234' }).subscribe();
+    const proof = ctrl.expectOne('/api/payments/9/proof');
+    expect(proof.request.method).toBe('PATCH');
+    expect(proof.request.body).toEqual({ operatorTransactionId: 'MP240101.1234' });
+    ctrl.verify();
+  });
+
+  it('admin: confirm and reject payments, refunds, job deletion', () => {
+    const api = TestBed.inject(AdminApi);
+    const ctrl = TestBed.inject(HttpTestingController);
+    api.confirmPayment(4, { operatorTransactionId: null, amountReceived: 5000, note: null }).subscribe();
+    const confirm = ctrl.expectOne('/api/admin/payments/4/confirm');
+    expect(confirm.request.method).toBe('PATCH');
+    expect(confirm.request.body).toEqual({ operatorTransactionId: null, amountReceived: 5000, note: null });
+    api.rejectPayment(4, { reason: 'Not on the statement.' }).subscribe();
+    expect(ctrl.expectOne('/api/admin/payments/4/reject').request.body).toEqual({ reason: 'Not on the statement.' });
+    api.reviewRefund(2, { decision: 'APPROVED', adminResponse: 'Verified.' }).subscribe();
+    expect(ctrl.expectOne('/api/admin/refunds/2/review').request.body).toEqual({ decision: 'APPROVED', adminResponse: 'Verified.' });
+    api.completeRefund(2, { refundOperatorTransactionId: 'OUT-77', amountRefunded: 5000, currency: 'XAF', note: null }).subscribe();
+    const complete = ctrl.expectOne('/api/refunds/2/complete');
+    expect(complete.request.method).toBe('PATCH');
+    expect(complete.request.body).toEqual({ refundOperatorTransactionId: 'OUT-77', amountRefunded: 5000, currency: 'XAF', note: null });
+    api.cancelRefund(2, { reason: 'Sent by mistake.' }).subscribe();
+    expect(ctrl.expectOne('/api/refunds/2/cancel').request.body).toEqual({ reason: 'Sent by mistake.' });
+    api.deleteJob(8, { reason: 'Fraud.' }).subscribe();
+    const del = ctrl.expectOne('/api/admin/jobs/8');
+    expect(del.request.method).toBe('DELETE');
+    expect(del.request.body).toEqual({ reason: 'Fraud.' });
+    ctrl.verify();
+  });
+
+  it('Google sign-in: one-time code exchange', () => {
+    const api = TestBed.inject(AuthApi);
+    const ctrl = TestBed.inject(HttpTestingController);
+    api.exchangeGoogleCode('abc').subscribe();
+    const req = ctrl.expectOne('/api/auth/google/exchange');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ code: 'abc' });
+  });
+
+  it('Google account linking sends the password with the Google session cookie', () => {
+    const api = TestBed.inject(AuthApi);
+    const ctrl = TestBed.inject(HttpTestingController);
+    api.linkGoogleAccount('secret-pass').subscribe();
+    const req = ctrl.expectOne('/api/auth/google/link');
+    expect(req.request.method).toBe('POST');
+    expect(req.request.body).toEqual({ password: 'secret-pass' });
+    expect(req.request.withCredentials).toBe(true);
+  });
+
+  it('translates the Google linking errors', () => {
+    expect(keyForApiMessage('Incorrect password.')).toBe('apiErr.linkWrongPassword');
+    expect(keyForApiMessage('Too many incorrect passwords. Please sign in with Google again.')).toBe('apiErr.linkTooMany');
+    expect(keyForApiMessage('Your Google sign-in has expired. Please sign in with Google again.')).toBe('apiErr.googleSession');
+  });
+});
+
+describe('payments: validation and messages', () => {
+  it('validates operator transaction IDs like the backend (spaces removed, upper case)', () => {
+    expect(normaliseOperatorTransactionId(' mp 2401.12/a-b_c ')).toBe('MP2401.12/A-B_C');
+    expect(operatorTransactionIdValidator(new FormControl('mp 2401 1234'))).toBeNull();
+    expect(operatorTransactionIdValidator(new FormControl('ab'))).toEqual({ txId: true });
+    expect(operatorTransactionIdValidator(new FormControl('ID#1234'))).toEqual({ txId: true });
+    expect(operatorTransactionIdValidator(new FormControl(''))).toBeNull();
+  });
+  it('translates the new backend payment, refund and job messages', () => {
+    expect(keyForApiMessage('This transaction ID has already been used.')).toBe('apiErr.txIdUsed');
+    expect(keyForApiMessage('Payment by Orange Money is not available yet.')).toBe('apiErr.paymentUnavailable');
+    expect(keyForApiMessage('The amount received does not match the payment amount of 5000.00 XAF.')).toBe('apiErr.amountMismatch');
+    expect(keyForApiMessage('This job has an accepted provider and cannot be deleted.')).toBe('apiErr.jobHasAccepted');
+    expect(keyForApiMessage('A pending refund request cannot be cancelled; reject it instead.')).toBe('apiErr.refundNotCancellable');
+    expect(keyForApiMessage('Your credit balance is -3 after a completed refund. Buy credits to restore it before applying.')).toBe('apiErr.negativeBalance');
   });
 });
 

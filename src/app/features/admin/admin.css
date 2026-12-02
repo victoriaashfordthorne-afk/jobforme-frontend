@@ -54,3 +54,10 @@ details.data-table summary { cursor: pointer; font-size: 13px; color: var(--blue
 .params { display: grid; gap: 10px; }
 .param { display: flex; justify-content: space-between; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--surface-alt); }
 .param strong { font-family: var(--font-display); color: var(--navy-700); }
+
+/* Payment review and refund completion (manual Mobile Money) */
+.review-panel { border: 2px solid var(--blue-600); margin-bottom: 16px; }
+.review-form { display: grid; gap: 12px; margin-top: 12px; }
+.facts { display: grid; grid-template-columns: auto 1fr; gap: 4px 12px; margin: 8px 0; }
+.facts dt { color: var(--muted, #5b6b80); }
+.facts dd { margin: 0; overflow-wrap: anywhere; }

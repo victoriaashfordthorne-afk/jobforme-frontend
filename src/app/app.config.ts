@@ -5,6 +5,7 @@ import { TranslocoService, provideTransloco } from '@jsverse/transloco';
 import { provideTranslocoMessageformat } from '@jsverse/transloco-messageformat';
 import { firstValueFrom } from 'rxjs';
 import { routes } from './app.routes';
+import { AuthStore } from './core/auth/auth.store';
 import { APP_CONFIG, appConfigValue } from './core/config/app-config';
 import { authInterceptor } from './core/http/auth.interceptor';
 import { errorInterceptor } from './core/http/error.interceptor';
@@ -44,6 +45,13 @@ export const appConfig: ApplicationConfig = {
       const initial = lang.initialLang();
       lang.use(initial);
       return firstValueFrom(transloco.load(initial));
+    }),
+    // A restored session keeps the roles it was saved with. Re-read them from the backend
+    // (GET /api/users/me, roles from the database) so navigation and guards use the current
+    // roles, e.g. after an account was made administrator. Never blocks start-up.
+    provideAppInitializer(() => {
+      const auth = inject(AuthStore);
+      if (auth.isAuthenticated()) auth.refresh().subscribe({ error: () => undefined });
     }),
   ],
 };

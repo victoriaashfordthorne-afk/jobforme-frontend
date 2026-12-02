@@ -14,6 +14,12 @@ import { Icon } from '../../shared/icon/icon';
 import { FieldError } from '../../shared/ui/ui';
 import { RegistrationDraft } from './registration-draft';
 
+/**
+ * Starts Spring Security's Google OAuth2 login. Same origin as the app: the dev proxy and the
+ * Render rewrite rules forward /oauth2/* and /login/oauth2/* to the backend.
+ */
+export const GOOGLE_SIGN_IN_URL = '/oauth2/authorization/google';
+
 /** Safe in-app return URL only (never an external address). */
 function safeReturn(url: string | null, fallback: string): string {
   return url && url.startsWith('/') && !url.startsWith('//') && !url.startsWith('/login') ? url : fallback;
@@ -51,7 +57,8 @@ const AUTH_STYLES = `
   .alt { text-align: center; color: var(--ink-soft); font-size: 14px; }
   .divider { display: flex; align-items: center; gap: 12px; color: var(--muted); font-size: 13px; }
   .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--border); }
-  .google { background: #fff; border: 1.5px solid var(--border); color: var(--ink); }
+  .google { background: #fff; border: 1.5px solid var(--border); color: var(--ink); display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+  .google .g { width: 20px; height: 20px; flex: none; }
   .otp { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
   .otp input { text-align: center; font-family: var(--font-display); font-size: 22px; font-weight: 800; min-height: 54px; padding: 0; }
   .meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; font-size: 13px; color: var(--muted); }
@@ -115,7 +122,7 @@ function authError(e: unknown): string {
 
           @if (config.features.googleSignIn) {
             <div class="divider">{{ t('auth.or') }}</div>
-            <a href="/oauth2/authorization/google" class="btn btn-block google">{{ t('auth.google') }}</a>
+            <a [href]="googleUrl" class="btn btn-block google"><svg class="g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.1C12.4 13.4 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-3.9-13.5-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg> {{ t('auth.google') }}</a>
           }
           <p class="alt">{{ t('auth.noAccount') }} <a routerLink="/register">{{ t('auth.createOne') }}</a></p>
         </div>
@@ -132,6 +139,7 @@ export class Login {
   private readonly route = inject(ActivatedRoute);
   private readonly toast = inject(ToastService);
   protected readonly config = inject(APP_CONFIG);
+  protected readonly googleUrl = GOOGLE_SIGN_IN_URL;
   protected readonly method = signal<'phone' | 'email'>('email');
   protected readonly showPw = signal(false);
   protected readonly busy = signal(false);
@@ -221,6 +229,10 @@ export class Login {
               <p class="alt">{{ t('auth.phoneTakenHelp') }} <a routerLink="/login">{{ t('nav.login') }}</a></p>
             }
           </form>
+          @if (config.features.googleSignIn) {
+            <div class="divider">{{ t('auth.or') }}</div>
+            <a [href]="googleUrl" class="btn btn-block google"><svg class="g" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9.1 3.6l6.8-6.8C35.8 2.4 30.3 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.9 6.1C12.4 13.4 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.4c-.5 2.9-2.2 5.3-4.6 6.9l7.4 5.7c4.3-4 6.9-9.9 6.9-17.1z"/><path fill="#FBBC05" d="M10.5 28.7A14.5 14.5 0 0 1 9.5 24c0-1.6.3-3.2.8-4.7l-7.9-6.1A24 24 0 0 0 0 24c0 3.9.9 7.5 2.6 10.8l7.9-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.4-5.7c-2.1 1.4-4.8 2.3-8.5 2.3-6.3 0-11.6-3.9-13.5-9.8l-7.9 6.1C6.6 42.6 14.6 48 24 48z"/></svg> {{ t('auth.googleRegister') }}</a>
+          }
           @if (error() !== 'apiErr.phoneTaken') {
             <p class="alt">{{ t('auth.haveAccount') }} <a routerLink="/login">{{ t('nav.login') }}</a></p>
           }
@@ -231,6 +243,8 @@ export class Login {
   styles: AUTH_STYLES,
 })
 export class Register {
+  protected readonly config = inject(APP_CONFIG);
+  protected readonly googleUrl = GOOGLE_SIGN_IN_URL;
   private readonly fb = inject(FormBuilder);
   private readonly api = inject(AuthApi);
   private readonly draft = inject(RegistrationDraft);
@@ -508,6 +522,149 @@ export class GoogleComplete {
         void this.router.navigateByUrl(this.auth.homeUrl());
       },
       error: (e) => { this.busy.set(false); this.error.set(authError(e)); },
+    });
+  }
+}
+
+/**
+ * Page that receives the result of a Google sign-in from the backend
+ * (OAuth2AuthenticationSuccessHandler / FailureHandler):
+ *   ?code=…                 → exchanged once for the JWT, then the dashboard of the account's real role
+ *   ?status=phone_required  → new Google user: verify a phone number (/auth/google)
+ *   ?error=cancelled|failed|suspended|unverified → explained, with a way back
+ */
+@Component({
+  selector: 'app-google-callback',
+  imports: [RouterLink, TranslocoDirective, Icon],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <section class="auth" *transloco="let t">
+      <div class="panel">
+        <div class="box">
+          @if (error(); as e) {
+            <h1>{{ t('auth.googleFailedTitle') }}</h1>
+            <p class="form-error" role="alert"><app-icon name="alert" [size]="16" /> {{ t(e) }}</p>
+            <a routerLink="/login" class="btn btn-primary btn-block">{{ t('auth.backToLogin') }}</a>
+          } @else {
+            <h1>{{ t('auth.googleSigningIn') }}</h1>
+            <p class="lead" role="status"><span class="spinner" aria-hidden="true"></span> {{ t('states.loading') }}</p>
+          }
+        </div>
+      </div>
+    </section>
+  `,
+  styles: AUTH_STYLES,
+})
+export class GoogleCallback implements OnInit {
+  private readonly api = inject(AuthApi);
+  private readonly auth = inject(AuthStore);
+  private readonly router = inject(Router);
+  private readonly route = inject(ActivatedRoute);
+  private readonly toast = inject(ToastService);
+  protected readonly error = signal<string | null>(null);
+
+  ngOnInit(): void {
+    const q = this.route.snapshot.queryParamMap;
+    const code = q.get('code');
+    const status = q.get('status');
+    const err = q.get('error');
+
+    if (status === 'phone_required') { void this.router.navigateByUrl('/auth/google', { replaceUrl: true }); return; }
+    if (status === 'link_required') { void this.router.navigateByUrl('/auth/google/link', { replaceUrl: true }); return; }
+    if (err) { this.error.set(GOOGLE_ERRORS[err] ?? 'auth.googleError.failed'); return; }
+    if (!code) { this.error.set('auth.googleError.failed'); return; }
+
+    // The code is single-use: drop it from the address bar before exchanging it.
+    void this.router.navigate([], { queryParams: {}, replaceUrl: true });
+    this.api.exchangeGoogleCode(code).subscribe({
+      next: (res: AuthenticationResponse) => {
+        this.auth.signIn(res);
+        this.toast.success('auth.welcomeBack', { name: res.fullName.split(' ')[0] });
+        void this.router.navigateByUrl(this.auth.homeUrl(), { replaceUrl: true });
+      },
+      error: () => this.error.set('auth.googleError.expired'),
+    });
+  }
+}
+
+const GOOGLE_ERRORS: Record<string, string> = {
+  cancelled: 'auth.googleError.cancelled',
+  failed: 'auth.googleError.failed',
+  suspended: 'apiErr.accountSuspended',
+  unverified: 'auth.googleError.unverified',
+};
+
+/**
+ * An existing JobForMe account already uses the Google email but isn't linked to Google.
+ * The email alone doesn't prove the account is yours, so its password is required once;
+ * after that, "Continue with Google" signs straight in. (Status link_required from the backend.)
+ */
+@Component({
+  selector: 'app-google-link',
+  imports: [RouterLink, ReactiveFormsModule, TranslocoDirective, Icon, FieldError],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <section class="auth" *transloco="let t">
+      <div class="panel">
+        <div class="box">
+          <div>
+            <h1>{{ t('auth.googleLinkTitle') }}</h1>
+            <p class="lead">{{ t('auth.googleLinkLead') }}</p>
+          </div>
+          @if (!ended()) {
+            <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+              <div class="field">
+                <label class="label" for="link-pw">{{ t('auth.password') }}</label>
+                <input id="link-pw" class="input" type="password" formControlName="password" autocomplete="current-password" aria-describedby="e-link-pw" />
+                <app-field-error id="e-link-pw" [control]="form.controls.password" [submitted]="submitted()" />
+              </div>
+              @if (error()) { <p class="form-error" role="alert"><app-icon name="alert" [size]="16" /> {{ t(error()!) }}</p> }
+              <button type="submit" class="btn btn-primary btn-lg btn-block" [disabled]="busy()" [attr.aria-busy]="busy()">
+                @if (busy()) { <span class="spinner" aria-hidden="true"></span> } {{ t('auth.googleLinkCta') }}
+              </button>
+            </form>
+            <p class="alt">{{ t('auth.googleLinkNotYou') }}</p>
+          } @else {
+            <p class="form-error" role="alert"><app-icon name="alert" [size]="16" /> {{ t(error() ?? 'apiErr.googleSession') }}</p>
+          }
+          <a routerLink="/login" class="btn btn-outline btn-block">{{ t('auth.backToLogin') }}</a>
+        </div>
+      </div>
+    </section>
+  `,
+  styles: AUTH_STYLES,
+})
+export class GoogleLink {
+  private readonly fb = inject(FormBuilder);
+  private readonly api = inject(AuthApi);
+  private readonly auth = inject(AuthStore);
+  private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
+  protected readonly busy = signal(false);
+  protected readonly submitted = signal(false);
+  protected readonly error = signal<string | null>(null);
+  /** The pending Google sign-in is over (expired, too many attempts or not linkable): start again. */
+  protected readonly ended = signal(false);
+  protected readonly form = this.fb.nonNullable.group({ password: ['', [Validators.required, Validators.maxLength(72)]] });
+
+  protected submit() {
+    this.submitted.set(true);
+    this.error.set(null);
+    if (this.form.invalid || this.busy()) return;
+    this.busy.set(true);
+    this.api.linkGoogleAccount(this.form.getRawValue().password).subscribe({
+      next: (res) => {
+        this.auth.signIn(res);
+        this.toast.success('auth.googleLinked', { name: res.fullName.split(' ')[0] });
+        void this.router.navigateByUrl(this.auth.homeUrl(), { replaceUrl: true });
+      },
+      error: (e) => {
+        this.busy.set(false);
+        this.form.controls.password.reset('');
+        this.error.set(authError(e));
+        // Only a wrong password (400) lets the user try again; anything else ends this sign-in.
+        if (!(e instanceof AppError) || e.status !== 400) this.ended.set(true);
+      },
     });
   }
 }

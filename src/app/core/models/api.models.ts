@@ -16,7 +16,7 @@ export type MissionStatus = 'AGREED' | 'IN_PROGRESS' | 'COMPLETION_PENDING' | 'C
 export type ProviderStatus = 'INCOMPLETE' | 'ACTIVE' | 'SUSPENDED';
 export type PaymentMethod = 'MTN_MOBILE_MONEY' | 'ORANGE_MONEY';
 export type PaymentStatus = 'PENDING' | 'SUCCESSFUL' | 'FAILED' | 'CANCELLED' | 'REFUNDED';
-export type RefundStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'COMPLETED';
+export type RefundStatus = 'PENDING' | 'APPROVED' | 'REJECTED' | 'COMPLETED' | 'CANCELLED';
 export type TransactionType = 'INITIAL_BONUS' | 'CREDIT_PURCHASE' | 'JOB_APPLICATION' | 'ADMIN_ADJUSTMENT' | 'REFUND' | 'PROMOTIONAL_CREDIT';
 export type NotificationType =
   | 'NEW_APPLICATION' | 'APPLICATION_ACCEPTED' | 'APPLICATION_REJECTED' | 'NEW_MISSION' | 'MISSION_UPDATED'
@@ -151,6 +151,7 @@ export interface CreditTransactionResponse {
   createdAt: string;
 }
 
+/** PaymentResponseDto. Payments are manual Mobile Money transfers checked by an administrator. */
 export interface PaymentResponse {
   id: number;
   paymentMethod: PaymentMethod;
@@ -160,6 +161,24 @@ export interface PaymentResponse {
   transactionReference: string;
   paidAt: string | null;
   createdAt: string;
+  paymentPhoneNumber: string | null;
+  /** MTN / Orange transaction ID submitted by the provider (normalised by the server) */
+  operatorTransactionId: string | null;
+  proofSubmittedAt: string | null;
+  reviewedAt: string | null;
+  /** administrator's note, or the rejection reason when the payment FAILED */
+  reviewNote: string | null;
+  refundedAt: string | null;
+}
+
+/** PaymentInstructionsResponseDto: one per method; details are null while the method is unavailable. */
+export interface PaymentInstructionsResponse {
+  paymentMethod: PaymentMethod;
+  available: boolean;
+  accountName: string | null;
+  accountNumber: string | null;
+  instructionsFr: string | null;
+  instructionsEn: string | null;
 }
 
 export interface RefundResponse {
@@ -171,6 +190,15 @@ export interface RefundResponse {
   adminResponse: string | null;
   createdAt: string;
   reviewedAt: string | null;
+  paymentTransactionReference: string | null;
+  creditsToReverse: number | null;
+  completedAt: string | null;
+  refundOperatorTransactionId: string | null;
+  refundedAmount: number | null;
+  refundedCurrency: string | null;
+  completionNote: string | null;
+  cancelledAt: string | null;
+  cancellationReason: string | null;
 }
 
 export interface NotificationResponse {
@@ -181,6 +209,9 @@ export interface NotificationResponse {
   read: boolean;
   createdAt: string;
   readAt: string | null;
+  /** stable key of the text (null for older notifications) */
+  messageKey: string | null;
+  messageParams: Record<string, string>;
 }
 
 export interface AdminAuditLogResponse {
@@ -233,8 +264,20 @@ export interface RatingRequest { score: number; comment: string | null; }
 export interface CreditPackageRequest { name: string; description: string | null; creditQuantity: number; price: number; active: boolean; }
 /** CreditAdjustmentRequestDto */
 export interface CreditAdjustmentRequest { amount: number; addCredits: boolean; reason: string; }
-/** RefundReviewRequestDto */
-export interface RefundReviewRequest { decision: RefundStatus; adminResponse: string | null; }
+/** RefundReviewRequestDto — a reason is required for both decisions */
+export interface RefundReviewRequest { decision: 'APPROVED' | 'REJECTED'; adminResponse: string; }
+/** PaymentProofRequestDto */
+export interface PaymentProofRequest { operatorTransactionId: string; }
+/** ConfirmPaymentRequestDto — amountReceived must equal the payment amount */
+export interface ConfirmPaymentRequest { operatorTransactionId: string | null; amountReceived: number; note: string | null; }
+/** RejectPaymentRequestDto — 5 to 500 characters */
+export interface RejectPaymentRequest { reason: string; }
+/** CompleteRefundRequestDto — full refunds in XAF only */
+export interface CompleteRefundRequest { refundOperatorTransactionId: string; amountRefunded: number; currency: 'XAF'; note: string | null; }
+/** CancelRefundRequestDto */
+export interface CancelRefundRequest { reason: string; }
+/** DeleteJobRequestDto (admin) */
+export interface DeleteJobRequest { reason: string; }
 /** UserSuspensionRequestDto (Admin) */
 export interface UserSuspensionRequest { reason: string; suspensionEndsAt: string | null; }
 

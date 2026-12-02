@@ -5,7 +5,7 @@ import { TranslocoDirective, TranslocoService } from '@jsverse/transloco';
 import { catchError, forkJoin, map, of } from 'rxjs';
 import { AdminApi } from '../../core/api/api';
 import { loadState } from '../../core/data/load-state';
-import { futureDateTime, requiredText } from '../../core/forms/validators';
+import { futureDateTime, operatorTransactionIdValidator, requiredText } from '../../core/forms/validators';
 import { AppError } from '../../core/http/error.interceptor';
 import {
   AdminAuditLogResponse, CreditPackageResponse, JobResponse, JobStatus, PaymentMethod, PaymentResponse, PaymentStatus,
@@ -295,6 +295,9 @@ export class AdminUserDetail extends AdminAction {
                     <td class="nowrap">
                       @if (j.status === 'ACTIVE') { <button type="button" class="btn btn-ghost btn-sm danger" [disabled]="busy() === j.id" (click)="suspend(j)"><app-icon name="ban" [size]="15" /> {{ t('ajobs.suspend') }}</button> }
                       @if (j.status === 'SUSPENDED') { <button type="button" class="btn btn-ghost btn-sm" [disabled]="busy() === j.id" (click)="reactivate(j)"><app-icon name="refresh" [size]="15" /> {{ t('ajobs.reactivate') }}</button> }
+                      @if (j.status === 'ACTIVE' || j.status === 'SUSPENDED' || j.status === 'EXPIRED') {
+                        <button type="button" class="btn btn-ghost btn-sm danger" [disabled]="busy() === j.id" (click)="remove(j)"><app-icon name="trash" [size]="15" /> {{ t('ajobs.delete') }}</button>
+                      }
                     </td>
                   </tr>
                 }
@@ -338,6 +341,20 @@ export class AdminJobs extends AdminAction {
     this.busy.set(j.id);
     this.api.reactivateJob(j.id).subscribe({
       next: () => { this.busy.set(null); this.toast.success('ajobs.reactivatedToast'); this.data.reload(); },
+      error: (e: AppError) => { this.busy.set(null); this.toast.error(e.messageKey); },
+    });
+  }
+  /** Soft delete with a required reason; providers with a pending application get their credit back. */
+  protected async remove(j: JobResponse) {
+    const r = await this.confirm.ask({
+      titleKey: 'ajobs.deleteTitle', messageKey: 'ajobs.deleteText', params: { title: j.title },
+      confirmKey: 'ajobs.delete', tone: 'danger', inputLabelKey: 'ajobs.reason', inputMaxLength: 500,
+    });
+    if (!r.confirmed) return;
+    if (!r.text.trim()) { this.toast.error('apiErr.reasonRequired'); return; }
+    this.busy.set(j.id);
+    this.api.deleteJob(j.id, { reason: r.text.trim() }).subscribe({
+      next: () => { this.busy.set(null); this.toast.success('ajobs.deletedToast'); this.data.reload(); },
       error: (e: AppError) => { this.busy.set(null); this.toast.error(e.messageKey); },
     });
   }
@@ -469,7 +486,7 @@ export class AdminProviders extends AdminAction {
 /* ============================== Page 37 — Payments ============================== */
 @Component({
   selector: 'app-admin-payments',
-  imports: [TranslocoDirective, Icon, StatusBadge, DayPipe, FcfaPipe, DataView, PageHeader, Pager, Stat],
+  imports: [ReactiveFormsModule, TranslocoDirective, Icon, StatusBadge, DayPipe, FcfaPipe, FieldError, DataView, PageHeader, Pager, Stat],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ng-container *transloco="let t">
@@ -503,12 +520,55 @@ export class AdminProviders extends AdminAction {
           <label class="field"><span class="sr-only">{{ t('apay.from') }}</span><input class="input" type="date" [value]="from()" (change)="from.set($any($event.target).value); page.set(1)" [attr.aria-label]="t('apay.from')" /></label>
           <label class="field"><span class="sr-only">{{ t('apay.to') }}</span><input class="input" type="date" [value]="to()" (change)="to.set($any($event.target).value); page.set(1)" [attr.aria-label]="t('apay.to')" /></label>
         </div>
+        @if (reviewing(); as p) {
+          <section class="card card-pad review-panel" id="pay-review" aria-labelledby="pay-review-title">
+            <div class="row wrap between">
+              <h2 id="pay-review-title" class="card-title">{{ t('apay.reviewTitle', { ref: p.transactionReference }) }}</h2>
+              <app-status [value]="p.paymentStatus" group="paymentStatus" />
+            </div>
+            <dl class="facts">
+              <dt>{{ t('credits.operator') }}</dt><dd>{{ t('paymentMethod.' + p.paymentMethod) }}</dd>
+              <dt>{{ t('apay.payerPhone') }}</dt><dd class="mono">{{ p.paymentPhoneNumber ?? '—' }}</dd>
+              <dt>{{ t('credits.col.amount') }}</dt><dd><strong>{{ p.amount | fcfa }}</strong> · {{ t('credits.count', { count: p.creditsToReceive }) }}</dd>
+              <dt>{{ t('apay.submittedId') }}</dt>
+              <dd>@if (p.operatorTransactionId) { <span class="mono">{{ p.operatorTransactionId }}</span> <small class="muted">{{ p.proofSubmittedAt | day: true }}</small> } @else { <span class="muted">{{ t('apay.noIdYet') }}</span> }</dd>
+            </dl>
+            <p class="hint">{{ t('apay.reviewHint') }}</p>
+            <form class="review-form" [formGroup]="confirmForm" (ngSubmit)="confirmPayment(p)" novalidate>
+              <div class="field">
+                <label class="label" for="apay-tx">{{ t('apay.verifiedId') }}</label>
+                <input id="apay-tx" class="input mono" formControlName="operatorTransactionId" maxlength="120" autocomplete="off" aria-describedby="apay-tx-hint e-apay-tx" />
+                <p id="apay-tx-hint" class="hint">{{ t('apay.verifiedIdHint') }}</p>
+                <app-field-error id="e-apay-tx" [control]="confirmForm.controls.operatorTransactionId" [submitted]="reviewSubmitted()" />
+              </div>
+              <div class="field">
+                <label class="label" for="apay-amount">{{ t('apay.amountReceived') }}</label>
+                <input id="apay-amount" class="input" type="number" min="0" step="0.01" formControlName="amountReceived" aria-describedby="e-apay-amount" />
+                <app-field-error id="e-apay-amount" [control]="confirmForm.controls.amountReceived" [submitted]="reviewSubmitted()" />
+              </div>
+              <div class="field">
+                <label class="label" for="apay-note">{{ t('apay.note') }}</label>
+                <textarea id="apay-note" class="textarea" rows="2" maxlength="500" formControlName="note"></textarea>
+              </div>
+              @if (reviewError()) { <p class="form-error" role="alert"><app-icon name="alert" [size]="16" /> {{ t(reviewError()!) }}</p> }
+              @if (p.paymentStatus === 'PENDING') {
+                <div class="row wrap">
+                  <button type="submit" class="btn btn-success" [disabled]="busy() === p.id">@if (busy() === p.id) { <span class="spinner" aria-hidden="true"></span> } <app-icon name="check" [size]="16" /> {{ t('apay.confirm') }}</button>
+                  <button type="button" class="btn btn-ghost danger" [disabled]="busy() === p.id" (click)="rejectPayment(p)">{{ t('apay.reject') }}</button>
+                  <button type="button" class="btn btn-ghost" (click)="reviewingId.set(null)">{{ t('actions.close') }}</button>
+                </div>
+              } @else {
+                <button type="button" class="btn btn-ghost" (click)="reviewingId.set(null)">{{ t('actions.close') }}</button>
+              }
+            </form>
+          </section>
+        }
         <section class="card card-pad">
           @if (filtered().length) {
             <div class="table-wrap">
               <table class="table">
                 <caption class="sr-only">{{ t('apay.title') }}</caption>
-                <thead><tr><th scope="col">{{ t('apay.col.ref') }}</th><th scope="col">{{ t('credits.operator') }}</th><th scope="col">{{ t('credits.col.amount') }}</th><th scope="col">{{ t('apay.col.credits') }}</th><th scope="col">{{ t('ausers.status') }}</th><th scope="col">{{ t('credits.col.date') }}</th><th scope="col">{{ t('apay.col.paid') }}</th></tr></thead>
+                <thead><tr><th scope="col">{{ t('apay.col.ref') }}</th><th scope="col">{{ t('credits.operator') }}</th><th scope="col">{{ t('credits.col.amount') }}</th><th scope="col">{{ t('apay.col.credits') }}</th><th scope="col">{{ t('apay.col.operatorId') }}</th><th scope="col">{{ t('ausers.status') }}</th><th scope="col">{{ t('credits.col.date') }}</th><th scope="col">{{ t('apay.col.paid') }}</th><th scope="col"><span class="sr-only">{{ t('myjobs.col.actions') }}</span></th></tr></thead>
                 <tbody>
                   @for (p of visible(); track p.id) {
                     <tr>
@@ -516,9 +576,16 @@ export class AdminProviders extends AdminAction {
                       <td class="nowrap">{{ t('paymentMethod.' + p.paymentMethod) }}</td>
                       <td class="nowrap"><strong>{{ p.amount | fcfa }}</strong></td>
                       <td>{{ p.creditsToReceive }}</td>
-                      <td><app-status [value]="p.paymentStatus" group="paymentStatus" /></td>
+                      <td class="mono small">{{ p.operatorTransactionId ?? '—' }}</td>
+                      <td><app-status [value]="p.paymentStatus" group="paymentStatus" />
+                        @if (p.paymentStatus === 'FAILED' && p.reviewNote) { <br /><small class="muted">{{ p.reviewNote }}</small> }</td>
                       <td class="nowrap">{{ p.createdAt | day: true }}</td>
                       <td class="nowrap">{{ p.paidAt | day: true }}</td>
+                      <td class="nowrap">
+                        <button type="button" class="btn btn-sm" [class.btn-primary]="p.paymentStatus === 'PENDING'" [class.btn-ghost]="p.paymentStatus !== 'PENDING'" (click)="openReview(p)">
+                          {{ t(p.paymentStatus === 'PENDING' ? 'apay.review' : 'apay.details') }}
+                        </button>
+                      </td>
                     </tr>
                   }
                 </tbody>
@@ -532,13 +599,66 @@ export class AdminProviders extends AdminAction {
   `,
   styleUrl: './admin.css',
 })
-export class AdminPayments {
-  private readonly api = inject(AdminApi);
+export class AdminPayments extends AdminAction {
   private readonly transloco = inject(TranslocoService);
+  private readonly fb = inject(FormBuilder);
   protected readonly data = loadState(() => this.api.payments().pipe(map((l) => [...l].sort(byNewest((p) => p.createdAt)))));
-  protected readonly statuses: PaymentStatus[] = ['SUCCESSFUL', 'PENDING', 'FAILED', 'CANCELLED', 'REFUNDED'];
+  protected readonly statuses: PaymentStatus[] = ['PENDING', 'SUCCESSFUL', 'FAILED', 'CANCELLED', 'REFUNDED'];
   protected readonly q = signal('');
-  protected readonly status = signal('');
+  /** Pending payments first: they are the ones waiting for an administrator. */
+  protected readonly status = signal('PENDING');
+
+  protected readonly reviewingId = signal<number | null>(null);
+  protected readonly reviewing = computed(() => (this.data.data() ?? []).find((p) => p.id === this.reviewingId()) ?? null);
+  protected readonly reviewSubmitted = signal(false);
+  protected readonly reviewError = signal<string | null>(null);
+  protected readonly confirmForm = this.fb.group({
+    operatorTransactionId: ['', [operatorTransactionIdValidator]],
+    amountReceived: [null as number | null, [Validators.required, Validators.min(0.01)]],
+    note: ['', [Validators.maxLength(500)]],
+  });
+
+  protected openReview(p: PaymentResponse) {
+    this.reviewingId.set(p.id);
+    this.reviewSubmitted.set(false);
+    this.reviewError.set(null);
+    this.confirmForm.reset({ operatorTransactionId: p.operatorTransactionId ?? '', amountReceived: Number(p.amount), note: '' });
+    setTimeout(() => document.getElementById('pay-review')?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+  }
+
+  protected async confirmPayment(p: PaymentResponse) {
+    this.reviewSubmitted.set(true);
+    if (this.confirmForm.invalid || this.busy()) return;
+    const v = this.confirmForm.getRawValue();
+    const txId = (v.operatorTransactionId ?? '').trim();
+    if (!txId && !p.operatorTransactionId) { this.reviewError.set('apiErr.txIdRequired'); return; }
+    const r = await this.confirm.ask({
+      titleKey: 'apay.confirmTitle', messageKey: 'apay.confirmText',
+      params: { ref: p.transactionReference, count: p.creditsToReceive }, confirmKey: 'apay.confirm',
+    });
+    if (!r.confirmed) return;
+    this.busy.set(p.id);
+    this.reviewError.set(null);
+    this.api.confirmPayment(p.id, { operatorTransactionId: txId || null, amountReceived: Number(v.amountReceived), note: (v.note ?? '').trim() || null }).subscribe({
+      next: () => { this.busy.set(null); this.toast.success('apay.confirmedToast'); this.data.reload(); },
+      error: (e: AppError) => { this.busy.set(null); this.reviewError.set(e.messageKey); },
+    });
+  }
+
+  protected async rejectPayment(p: PaymentResponse) {
+    const r = await this.confirm.ask({
+      titleKey: 'apay.rejectTitle', messageKey: 'apay.rejectText', params: { ref: p.transactionReference },
+      confirmKey: 'apay.reject', tone: 'danger', inputLabelKey: 'apay.rejectReason', inputMaxLength: 500,
+    });
+    if (!r.confirmed) return;
+    if (r.text.trim().length < 5) { this.toast.error('apay.rejectReasonShort'); return; }
+    this.busy.set(p.id);
+    this.reviewError.set(null);
+    this.api.rejectPayment(p.id, { reason: r.text.trim() }).subscribe({
+      next: () => { this.busy.set(null); this.toast.success('apay.rejectedToast'); this.data.reload(); },
+      error: (e: AppError) => { this.busy.set(null); this.reviewError.set(e.messageKey); },
+    });
+  }
   protected readonly method = signal('');
   protected readonly from = signal('');
   protected readonly to = signal('');
@@ -577,7 +697,7 @@ export class AdminPayments {
 /* ============================== Page 38 — Refunds ============================== */
 @Component({
   selector: 'app-admin-refunds',
-  imports: [TranslocoDirective, Icon, StatusBadge, DayPipe, FcfaPipe, DataView, PageHeader, Pager],
+  imports: [ReactiveFormsModule, TranslocoDirective, Icon, StatusBadge, DayPipe, FcfaPipe, FieldError, DataView, PageHeader, Pager],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <ng-container *transloco="let t">
@@ -597,16 +717,52 @@ export class AdminPayments {
                 </div>
                 <p class="quote">“{{ r.reason }}”</p>
                 <p class="small muted">{{ t('arefunds.requested', { date: (r.createdAt | day: true) }) }} @if (r.reviewedAt) { · {{ t('arefunds.reviewed', { date: (r.reviewedAt | day: true) }) }} }</p>
+                @if (r.paymentTransactionReference) { <p class="small muted">{{ t('arefunds.paymentRef', { ref: r.paymentTransactionReference, credits: r.creditsToReverse ?? 0 }) }}</p> }
                 @if (r.adminResponse) { <p class="small"><strong>{{ t('arefunds.response') }}</strong> {{ r.adminResponse }}</p> }
+                @if (r.status === 'COMPLETED' && r.refundOperatorTransactionId) {
+                  <p class="small"><strong>{{ t('arefunds.completedInfo') }}</strong> {{ (r.refundedAmount ?? r.amount) | fcfa }} · <span class="mono">{{ r.refundOperatorTransactionId }}</span> · {{ r.completedAt | day: true }}
+                    @if (r.completionNote) { <br />{{ r.completionNote }} }</p>
+                }
+                @if (r.status === 'CANCELLED') { <p class="small"><strong>{{ t('arefunds.cancelledInfo') }}</strong> {{ r.cancellationReason }} · {{ r.cancelledAt | day: true }}</p> }
                 <div class="row wrap">
                   @if (r.status === 'PENDING') {
                     <button type="button" class="btn btn-success btn-sm" [disabled]="busy() === r.id" (click)="review(r, 'APPROVED')"><app-icon name="check" [size]="15" /> {{ t('arefunds.approve') }}</button>
                     <button type="button" class="btn btn-ghost btn-sm danger" [disabled]="busy() === r.id" (click)="review(r, 'REJECTED')">{{ t('arefunds.reject') }}</button>
                   }
-                  @if (r.status === 'APPROVED') {
-                    <button type="button" class="btn btn-primary btn-sm" [disabled]="busy() === r.id" (click)="complete(r)">{{ t('arefunds.complete') }}</button>
+                  @if (r.status === 'APPROVED' && completingId() !== r.id) {
+                    <button type="button" class="btn btn-primary btn-sm" [disabled]="busy() === r.id" (click)="startComplete(r)">{{ t('arefunds.complete') }}</button>
+                    <button type="button" class="btn btn-ghost btn-sm danger" [disabled]="busy() === r.id" (click)="cancel(r)">{{ t('arefunds.cancel') }}</button>
                   }
                 </div>
+                @if (completingId() === r.id) {
+                  <form class="review-form" [formGroup]="completeForm" (ngSubmit)="complete(r)" novalidate [attr.aria-label]="t('arefunds.completeTitle')">
+                    <p class="hint">{{ t('arefunds.completeHint') }}</p>
+                    <div class="field">
+                      <label class="label" [for]="'rf-tx-' + r.id">{{ t('arefunds.payoutId') }}</label>
+                      <input [id]="'rf-tx-' + r.id" class="input mono" formControlName="refundOperatorTransactionId" maxlength="120" autocomplete="off" />
+                      <app-field-error [control]="completeForm.controls.refundOperatorTransactionId" [submitted]="completeSubmitted()" />
+                    </div>
+                    <div class="row wrap">
+                      <div class="field grow">
+                        <label class="label" [for]="'rf-amt-' + r.id">{{ t('arefunds.amountSent') }}</label>
+                        <input [id]="'rf-amt-' + r.id" class="input" type="number" formControlName="amountRefunded" readonly />
+                      </div>
+                      <div class="field">
+                        <label class="label" [for]="'rf-cur-' + r.id">{{ t('arefunds.currency') }}</label>
+                        <input [id]="'rf-cur-' + r.id" class="input" value="XAF" readonly />
+                      </div>
+                    </div>
+                    <div class="field">
+                      <label class="label" [for]="'rf-note-' + r.id">{{ t('apay.note') }}</label>
+                      <textarea [id]="'rf-note-' + r.id" class="textarea" rows="2" maxlength="1000" formControlName="note"></textarea>
+                    </div>
+                    @if (completeError()) { <p class="form-error" role="alert"><app-icon name="alert" [size]="16" /> {{ t(completeError()!) }}</p> }
+                    <div class="row wrap">
+                      <button type="submit" class="btn btn-primary btn-sm" [disabled]="busy() === r.id">@if (busy() === r.id) { <span class="spinner" aria-hidden="true"></span> } {{ t('arefunds.completeCta') }}</button>
+                      <button type="button" class="btn btn-ghost btn-sm" (click)="completingId.set(null)">{{ t('actions.cancel') }}</button>
+                    </div>
+                  </form>
+                }
               </li>
             }
           </ul>
@@ -618,8 +774,17 @@ export class AdminPayments {
   styleUrl: './admin.css',
 })
 export class AdminRefunds extends AdminAction {
+  private readonly fb = inject(FormBuilder);
   protected readonly data = loadState(() => this.api.refunds().pipe(map((l) => [...l].sort(byNewest((r) => r.createdAt)))));
-  protected readonly statuses: (RefundStatus | 'ALL')[] = ['PENDING', 'APPROVED', 'COMPLETED', 'REJECTED', 'ALL'];
+  protected readonly statuses: (RefundStatus | 'ALL')[] = ['PENDING', 'APPROVED', 'COMPLETED', 'REJECTED', 'CANCELLED', 'ALL'];
+  protected readonly completingId = signal<number | null>(null);
+  protected readonly completeSubmitted = signal(false);
+  protected readonly completeError = signal<string | null>(null);
+  protected readonly completeForm = this.fb.nonNullable.group({
+    refundOperatorTransactionId: ['', [Validators.required, operatorTransactionIdValidator]],
+    amountRefunded: [0, [Validators.required, Validators.min(0.01)]],
+    note: ['', [Validators.maxLength(1000)]],
+  });
   protected readonly status = signal<RefundStatus | 'ALL'>('PENDING');
   protected readonly page = signal(1);
   protected readonly filtered = computed(() => (this.data.data() ?? []).filter((r) => this.status() === 'ALL' || r.status === this.status()));
@@ -635,19 +800,53 @@ export class AdminRefunds extends AdminAction {
       inputLabelKey: 'arefunds.response', inputMaxLength: 500,
     });
     if (!res.confirmed) return;
-    if (!approve && !res.text) { this.toast.error('apiErr.reasonRequired'); return; }
+    // The backend requires a reason for both decisions.
+    if (!res.text.trim()) { this.toast.error('apiErr.reasonRequired'); return; }
     this.busy.set(r.id);
-    this.api.reviewRefund(r.id, { decision, adminResponse: res.text || null }).subscribe({
+    this.api.reviewRefund(r.id, { decision, adminResponse: res.text.trim() }).subscribe({
       next: () => { this.busy.set(null); this.toast.success(approve ? 'arefunds.approvedToast' : 'arefunds.rejectedToast'); this.data.reload(); },
       error: (e: AppError) => { this.busy.set(null); this.toast.error(e.messageKey); },
     });
   }
+
+  /** Opens the completion form; the amount is the full payment amount (partial refunds are not supported). */
+  protected startComplete(r: RefundResponse) {
+    this.completingId.set(r.id);
+    this.completeSubmitted.set(false);
+    this.completeError.set(null);
+    this.completeForm.reset({ refundOperatorTransactionId: '', amountRefunded: Number(r.amount), note: '' });
+  }
+
   protected async complete(r: RefundResponse) {
-    const res = await this.confirm.ask({ titleKey: 'arefunds.completeTitle', messageKey: 'arefunds.completeText', params: { amount: r.amount }, confirmKey: 'arefunds.complete' });
+    this.completeSubmitted.set(true);
+    if (this.completeForm.invalid || this.busy()) return;
+    const res = await this.confirm.ask({
+      titleKey: 'arefunds.completeTitle', messageKey: 'arefunds.completeText',
+      params: { amount: r.amount, credits: r.creditsToReverse ?? 0 }, confirmKey: 'arefunds.completeCta',
+    });
     if (!res.confirmed) return;
+    const v = this.completeForm.getRawValue();
     this.busy.set(r.id);
-    this.api.completeRefund(r.id).subscribe({
-      next: () => { this.busy.set(null); this.toast.success('arefunds.completedToast'); this.data.reload(); },
+    this.completeError.set(null);
+    this.api.completeRefund(r.id, {
+      refundOperatorTransactionId: v.refundOperatorTransactionId.trim(), amountRefunded: Number(v.amountRefunded),
+      currency: 'XAF', note: v.note.trim() || null,
+    }).subscribe({
+      next: () => { this.busy.set(null); this.completingId.set(null); this.toast.success('arefunds.completedToast'); this.data.reload(); },
+      error: (e: AppError) => { this.busy.set(null); this.completeError.set(e.messageKey); },
+    });
+  }
+
+  protected async cancel(r: RefundResponse) {
+    const res = await this.confirm.ask({
+      titleKey: 'arefunds.cancelTitle', messageKey: 'arefunds.cancelText', params: { amount: r.amount },
+      confirmKey: 'arefunds.cancel', tone: 'danger', inputLabelKey: 'arefunds.cancelReason', inputMaxLength: 1000,
+    });
+    if (!res.confirmed) return;
+    if (!res.text.trim()) { this.toast.error('apiErr.reasonRequired'); return; }
+    this.busy.set(r.id);
+    this.api.cancelRefund(r.id, { reason: res.text.trim() }).subscribe({
+      next: () => { this.busy.set(null); this.toast.success('arefunds.cancelledToast'); this.data.reload(); },
       error: (e: AppError) => { this.busy.set(null); this.toast.error(e.messageKey); },
     });
   }

@@ -26,8 +26,8 @@ export const appConfigValue: AppConfig = {
   supportEmail: '',
   features: {
     phoneOtpLogin: false,
-    googleSignIn: false,
+    googleSignIn: true,       // backend redirects to /auth/google/callback (one-time code)
     missionsList: false,
-    paymentHistory: false,
+    paymentHistory: true,     // GET /api/payments/me exists since backend step 3
   },
 };

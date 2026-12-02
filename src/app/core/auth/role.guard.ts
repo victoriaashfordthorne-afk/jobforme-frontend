@@ -8,6 +8,10 @@ import { AuthStore } from './auth.store';
  * Lets a route match only for a signed-in user (and, if roles are given, one of those roles).
  * Signed-out users go to the login page with a return URL. The backend still enforces access
  * on every endpoint; this guard only keeps people out of screens they can't use.
+ *
+ * The roles saved at sign-in can be out of date (for example an account made administrator
+ * after signing in), so a user without the role is checked against GET /api/users/me, which
+ * reads the roles from the database, before being sent away.
  */
 export function authGuard(...roles: RoleName[]): CanMatchFn {
   return (_route, segments) => {
@@ -18,7 +22,10 @@ export function authGuard(...roles: RoleName[]): CanMatchFn {
       return router.createUrlTree(['/login'], { queryParams: { returnUrl } });
     }
     if (!roles.length || roles.some((r) => auth.hasRole(r))) return true;
-    return router.createUrlTree([auth.homeUrl()]);
+    return auth.refreshRoles().pipe(
+      map((current) => (roles.some((r) => current.includes(r)) ? true : router.createUrlTree([auth.homeUrl()]))),
+      catchError(() => of(router.createUrlTree([auth.homeUrl()]))),
+    );
   };
 }
 

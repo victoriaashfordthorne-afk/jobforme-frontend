@@ -32,6 +32,17 @@ export const notPastDate: ValidatorFn = (c: AbstractControl): ValidationErrors |
 export const futureDateTime: ValidatorFn = (c: AbstractControl): ValidationErrors | null =>
   !c.value || new Date(String(c.value)).getTime() > Date.now() ? null : { future: true };
 
+/**
+ * MTN / Orange transaction ID, same rule as the backend (OperatorTransactionIdService):
+ * spaces are removed and letters upper-cased, then 4 to 100 of A-Z 0-9 . _ / -
+ */
+export const OPERATOR_TX_PATTERN = /^[A-Z0-9._/-]{4,100}$/;
+export function normaliseOperatorTransactionId(raw: string): string {
+  return (raw ?? '').replace(/\s+/g, '').toUpperCase();
+}
+export const operatorTransactionIdValidator: ValidatorFn = (c: AbstractControl): ValidationErrors | null =>
+  !c.value || OPERATOR_TX_PATTERN.test(normaliseOperatorTransactionId(String(c.value))) ? null : { txId: true };
+
 /** Required, and not only spaces (reported as "required"). */
 export const requiredText: ValidatorFn = (c: AbstractControl): ValidationErrors | null =>
   String(c.value ?? '').trim() ? null : { required: true };
