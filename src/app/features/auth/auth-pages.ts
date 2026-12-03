@@ -5,6 +5,7 @@ import { TranslocoDirective } from '@jsverse/transloco';
 import { AuthApi } from '../../core/api/api';
 import { AuthStore } from '../../core/auth/auth.store';
 import { APP_CONFIG } from '../../core/config/app-config';
+import { environment } from '../../../environments/environment';
 import { normalisePhone, otpValidator, phoneValidator } from '../../core/forms/validators';
 import { AppError } from '../../core/http/error.interceptor';
 import { AuthenticationResponse } from '../../core/models/api.models';
@@ -15,10 +16,10 @@ import { FieldError } from '../../shared/ui/ui';
 import { RegistrationDraft } from './registration-draft';
 
 /**
- * Starts Spring Security's Google OAuth2 login. Same origin as the app: the dev proxy and the
- * Render rewrite rules forward /oauth2/* and /login/oauth2/* to the backend.
+ * Starts Spring Security's Google OAuth2 login on the backend: through the dev proxy locally,
+ * directly on the Render backend in the production build.
  */
-export const GOOGLE_SIGN_IN_URL = '/oauth2/authorization/google';
+export const GOOGLE_SIGN_IN_URL = `${environment.backendOrigin}/oauth2/authorization/google`;
 
 /** Safe in-app return URL only (never an external address). */
 function safeReturn(url: string | null, fallback: string): string {

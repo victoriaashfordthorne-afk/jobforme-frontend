@@ -1,10 +1,11 @@
-# Render Blueprint for the JobForMe Angular app (Static Site).
-# NOT applied automatically. Before use, replace BACKEND_HOST with the backend's Render address,
-# e.g. jobforme-backend.onrender.com (see db/manual/RENDER_DEPLOYMENT.md in the backend repository).
+# Render Blueprint for the JobForMe Angular app (Static Site): https://jobforme-frontend.onrender.com
+# Backend: https://jobforme-bh3z.onrender.com
 #
-# The app calls the API on its own address (/api/...). These rewrites forward the API and the
-# Google sign-in paths to the backend, so the browser sees a single origin: no CORS, and the
-# Google OAuth session cookie stays on the app's domain.
+# The production build calls the backend directly (src/environments/environment.prod.ts), so the
+# /api and OAuth rewrites below are optional. The LAST rule is required: it makes direct links such
+# as /admin load the Angular app instead of returning 404.
+# If the Static Site was created by hand in the dashboard, this file is ignored: set the same
+# Build Command, Publish Directory and the  /*  ->  /index.html  Rewrite rule in the dashboard.
 
 services:
   - type: web
@@ -26,13 +27,13 @@ services:
     routes:
       - type: rewrite
         source: /api/*
-        destination: https://BACKEND_HOST/api/*
+        destination: https://jobforme-bh3z.onrender.com/api/*
       - type: rewrite
         source: /oauth2/*
-        destination: https://BACKEND_HOST/oauth2/*
+        destination: https://jobforme-bh3z.onrender.com/oauth2/*
       - type: rewrite
         source: /login/oauth2/*
-        destination: https://BACKEND_HOST/login/oauth2/*
+        destination: https://jobforme-bh3z.onrender.com/login/oauth2/*
       # Single-page app: every other path serves index.html (Angular router).
       - type: rewrite
         source: /*

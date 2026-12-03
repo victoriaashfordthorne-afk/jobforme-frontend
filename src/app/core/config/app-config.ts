@@ -1,4 +1,5 @@
 import { InjectionToken } from '@angular/core';
+import { environment } from '../../../environments/environment';
 
 /**
  * Runtime configuration for the JobForMe web client.
@@ -22,7 +23,8 @@ export interface AppConfig {
 export const APP_CONFIG = new InjectionToken<AppConfig>('APP_CONFIG');
 
 export const appConfigValue: AppConfig = {
-  apiBaseUrl: '/api',
+  // '/api' in development (dev proxy); https://jobforme-bh3z.onrender.com/api in the production build.
+  apiBaseUrl: `${environment.backendOrigin}/api`,
   supportEmail: '',
   features: {
     phoneOtpLogin: false,

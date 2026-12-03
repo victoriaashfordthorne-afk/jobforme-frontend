@@ -5,7 +5,7 @@
     "ng": "ng",
     "i18n": "node scripts/build-i18n.mjs",
     "start": "npm run i18n && ng serve --proxy-config proxy.conf.mjs",
-    "build": "npm run i18n && npm run i18n:check && ng build",
+    "build": "npm run i18n && npm run i18n:check && ng build && node scripts/spa-fallback.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "npm run i18n && ng test --watch=false",
     "i18n:check": "node scripts/check-i18n.mjs",
