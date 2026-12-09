@@ -1,7 +1,7 @@
 /* Shared by the customer and provider spaces */
 :host { display: block; }
 .see { display: inline-flex; align-items: center; gap: 4px; font-weight: 600; font-size: 14px; }
-.plain { list-style: none; margin: 0; padding: 0; display: grid; }
+.plain { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
 .grow { flex: 1; min-width: 0; }
 .line { display: flex; align-items: center; gap: 12px; padding: 10px 0; border-bottom: 1px solid #EDF2FA; }
 .line:last-child { border-bottom: 0; }
@@ -43,6 +43,12 @@ legend { font-family: var(--font-display); font-weight: 700; color: var(--navy-7
 .cat-opt img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; }
 .cat-opt span { display: flex; align-items: center; gap: 6px; padding: 8px; font-size: 13px; font-weight: 600; color: var(--navy-700); }
 .cat-opt:hover { border-color: var(--blue-500); }
+/* Phones: shorter photos so the twelve categories don't push the form fields far down the page. */
+@media (max-width: 599px) {
+  .cat-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .cat-opt img { aspect-ratio: 16 / 9; }
+  .cat-opt span { padding: 6px 8px; font-size: 12.5px; }
+}
 .cat-opt.on { border-color: var(--blue-600); box-shadow: 0 0 0 3px rgba(20,80,200,.18); }
 .cat-opt:has(input:focus-visible) { box-shadow: var(--focus); }
 .grid-2 { display: grid; gap: 14px; }

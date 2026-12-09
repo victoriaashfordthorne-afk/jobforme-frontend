@@ -100,6 +100,11 @@ export class DataView {
     strong { font-family: var(--font-display); font-weight: 800; font-size: 26px; color: var(--navy-700); line-height: 1.15; margin-top: 8px; overflow-wrap: anywhere; }
     .lbl { font-size: 13px; color: var(--ink-soft); }
     .hint { font-size: 12px; color: var(--muted); }
+    @media (max-width: 599px) {
+      .stat { padding: 14px; }
+      .ic { width: 34px; height: 34px; border-radius: 10px; }
+      strong { font-size: 21px; }
+    }
   `,
 })
 export class Stat {

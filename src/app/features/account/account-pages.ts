@@ -72,6 +72,11 @@ const ICONS: Partial<Record<NotificationType, string>> = {
     .unread p { font-weight: 600; color: var(--navy-700); }
     .body { flex: 1; min-width: 0; }
     .acts { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+    /* Small phones: the actions go on their own line under the message, aligned with its text. */
+    @media (max-width: 479px) {
+      .list li { flex-wrap: wrap; row-gap: 6px; }
+      .acts { flex-basis: 100%; justify-content: flex-start; padding-left: 52px; }
+    }
   `,
 })
 export class NotificationCentre {

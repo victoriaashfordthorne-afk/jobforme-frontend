@@ -52,9 +52,10 @@ import { LangSwitch } from '../../shared/overlays/overlays';
     .about { display: grid; gap: 14px; justify-items: start; }
     .about img { width: 190px; height: auto; }
     .about p { max-width: 36ch; font-size: 14px; }
-    nav { display: grid; gap: 8px; align-content: start; }
+    nav { display: grid; gap: 2px; align-content: start; }
     h2 { color: #fff; font-size: 14px; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 6px; }
-    nav a { color: rgba(255,255,255,.82); font-size: 14px; width: fit-content; }
+    /* Vertical padding gives each link a finger-sized target without changing the look. */
+    nav a { color: rgba(255,255,255,.82); font-size: 14px; width: fit-content; padding-block: 5px; }
     nav a:hover { color: var(--yellow-500); }
     .legal { display: flex; flex-wrap: wrap; gap: 12px; justify-content: space-between; border-top: 1px solid rgba(255,255,255,.12); margin-top: 40px; padding-block: 18px; font-size: 13px; }
     .pay { display: inline-flex; align-items: center; gap: 6px; }

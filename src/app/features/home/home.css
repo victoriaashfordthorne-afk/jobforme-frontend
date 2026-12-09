@@ -1,6 +1,7 @@
 /* ---------- HERO (reference: navy city photo, portrait on the right, blue circle, yellow sun) ---------- */
 .hero {
-  position: relative; color: #fff;
+  /* clip (not hidden): the slogan's decorative stroke can't widen the page, and nothing is cut vertically. */
+  position: relative; color: #fff; overflow-x: clip;
   background:
     linear-gradient(90deg, rgba(0, 19, 50, .96) 0%, rgba(1, 38, 77, .9) 30%, rgba(4, 58, 118, .62) 50%, rgba(28, 108, 200, .2) 72%, rgba(190, 220, 250, .05) 100%),
     url('/images/hero/city-background.jpg') center 35% / cover no-repeat;
@@ -21,13 +22,16 @@
 .hero-copy { max-width: 700px; min-width: 0; flex: 1 1 auto; }
 
 .pill-row { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
+/* Each word is one unbreakable item: on narrow phones (or with longer, browser-translated text)
+   the pill wraps between words instead of splitting "To work" over two lines. */
 .pill {
-  display: inline-flex; align-items: center; gap: 6px; background: rgba(255, 255, 255, .92); color: var(--navy-700);
-  padding: 2px 12px 2px 8px; border-radius: 999px; font-family: var(--font-display); font-weight: 800; font-size: 14px;
+  display: inline-flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-width: 0; background: rgba(255, 255, 255, .92); color: var(--navy-700);
+  padding: 2px 12px 2px 8px; border-radius: 16px; font-family: var(--font-display); font-weight: 800; font-size: 14px; line-height: 1.6;
 }
-.pill .d { width: 6px; height: 6px; border-radius: 50%; background: var(--yellow-500); margin: 0 3px; }
-.pill .d:first-child { margin-left: 0; }
-.pill-line { flex: 0 1 116px; min-width: 0; height: 2px; background: var(--yellow-500); border-radius: 2px; }
+.pill .w { display: inline-flex; align-items: center; white-space: nowrap; }
+.pill .d { width: 6px; height: 6px; border-radius: 50%; background: var(--yellow-500); margin: 0 6px 0 3px; flex: none; }
+.pill .w:first-child .d { margin-left: 0; }
+.pill-line { flex: 1 0 24px; max-width: 116px; height: 2px; background: var(--yellow-500); border-radius: 2px; }
 
 h1 { color: #fff; font-family: var(--font-display); font-weight: 900; letter-spacing: -.01em; line-height: 1.02; font-size: clamp(34px, 6.4vw, 64px); }
 h1 span { display: block; }
@@ -145,6 +149,9 @@ h1 .l3 { color: #FFCF33; font-style: italic; }
   box-shadow: var(--shadow);
 }
 @media (min-width: 1100px) { .why-band { grid-template-columns: 340px 1fr; padding: 18px 40px 18px 54px; align-items: center; } }
+/* Below desktop the band stacks into a tall column, where the side photo would sit as a stray
+   rectangle in the middle of the list; use the navy gradient alone. */
+@media (max-width: 1099px) { .why-band { background: linear-gradient(160deg, #124384 0%, #05336F 55%, #01264D 100%); } }
 .why-intro h2 { color: #fff; font-size: 24px; font-weight: 800; }
 .why-intro p { color: rgba(255, 255, 255, .9); margin: 2px 0 12px; }
 .facts { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 18px 0; }

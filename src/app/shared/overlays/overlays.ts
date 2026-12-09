@@ -35,8 +35,9 @@ import { Icon } from '../icon/icon';
     }
     .toast.success { border-left-color: #3DDC97; }
     .toast.error { border-left-color: #FF6B78; }
-    .toast span { flex: 1; }
-    .close { border: 0; background: transparent; color: #fff; opacity: .8; cursor: pointer; padding: 6px; border-radius: 8px; display: grid; }
+    .toast span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+    .toast app-icon { flex: none; }
+    .close { flex: none; border: 0; background: transparent; color: #fff; opacity: .8; cursor: pointer; padding: 10px; margin: -4px 0; border-radius: 8px; display: grid; }
     .close:hover { opacity: 1; background: rgba(255,255,255,.1); }
     @keyframes in { from { transform: translateY(10px); opacity: 0; } }
   `,
@@ -78,6 +79,12 @@ export class Toasts {
   `,
   styles: `
     .box { padding: 24px; display: grid; gap: 14px; }
+    @media (max-width: 479px) {
+      .box { padding: 20px 18px; }
+      /* Phones: full-width buttons, the main action on top. */
+      .btns { flex-direction: column-reverse; }
+      .btns .btn { width: 100%; }
+    }
     h2 { font-size: 20px; font-weight: 800; }
     p { color: var(--ink-soft); }
     .btns { display: flex; justify-content: flex-end; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
@@ -127,6 +134,8 @@ export class ConfirmDialog {
     .ls { display: inline-flex; padding: 3px; border-radius: 999px; background: rgba(11,44,110,.08); }
     button { border: 0; background: transparent; font-family: var(--font-display); font-weight: 700; font-size: 12px;
       padding: 5px 10px; border-radius: 999px; cursor: pointer; color: var(--navy-700); min-width: 36px; min-height: 30px; }
+    /* Touch screens: a comfortable finger target (the desktop size stays compact). */
+    @media (pointer: coarse) { button { min-width: 44px; min-height: 40px; font-size: 13px; } }
     button[aria-pressed='true'] { background: var(--navy-700); color: #fff; }
     .dark { background: rgba(255,255,255,.12); }
     .dark button { color: #fff; }

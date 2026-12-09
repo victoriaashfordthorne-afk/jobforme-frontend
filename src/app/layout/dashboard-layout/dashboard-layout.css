@@ -10,12 +10,15 @@ button.sf-link { border: 0; background: transparent; width: 100%; text-align: le
 .side {
   position: fixed; inset: 0 auto 0 0; z-index: 80; width: 272px; display: flex; flex-direction: column;
   background: linear-gradient(180deg, #05336F 0%, #01264D 60%, #001332 100%); color: #fff;
-  transform: translateX(-100%); transition: transform .25s ease; overflow-y: auto;
+  transform: translateX(-100%); transition: transform .25s ease, visibility .25s; overflow-y: auto; overscroll-behavior: contain;
+  /* Closed drawer: hidden from keyboard and screen readers, not only moved off screen. */
+  visibility: hidden;
+  max-width: 86vw;
 }
-.side.open { transform: none; box-shadow: var(--shadow-lg); }
+.side.open { transform: none; box-shadow: var(--shadow-lg); visibility: visible; }
 .scrim { position: fixed; inset: 0; z-index: 70; background: rgba(1,19,50,.5); border: 0; }
 @media (min-width: 1024px) {
-  .side { position: sticky; top: 0; height: 100vh; transform: none; flex: none; }
+  .side { position: sticky; top: 0; height: 100vh; transform: none; flex: none; visibility: visible; max-width: none; }
   .scrim { display: none; }
 }
 .side-top { padding: 22px 20px 12px; display: grid; gap: 10px; }
