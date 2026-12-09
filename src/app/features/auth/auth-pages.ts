@@ -21,6 +21,9 @@ import { RegistrationDraft } from './registration-draft';
  */
 export const GOOGLE_SIGN_IN_URL = `${environment.backendOrigin}/oauth2/authorization/google`;
 
+/** Where every successful Google sign-in lands, whatever the account's roles: the homepage. */
+export const GOOGLE_SIGN_IN_LANDING = '/';
+
 /** Safe in-app return URL only (never an external address). */
 function safeReturn(url: string | null, fallback: string): string {
   return url && url.startsWith('/') && !url.startsWith('//') && !url.startsWith('/login') ? url : fallback;
@@ -580,8 +583,11 @@ export class GoogleCallback implements OnInit {
     this.api.exchangeGoogleCode(code).subscribe({
       next: (res: AuthenticationResponse) => {
         this.auth.signIn(res);
+        this.auth.refresh().subscribe({ error: () => undefined });
         this.toast.success('auth.welcomeBack', { name: res.fullName.split(' ')[0] });
-        void this.router.navigateByUrl(this.auth.homeUrl(), { replaceUrl: true });
+        // Google sign-in always lands on the homepage; each user's own space stays reachable
+        // from the header according to their roles (route guards are unchanged).
+        void this.router.navigateByUrl(GOOGLE_SIGN_IN_LANDING, { replaceUrl: true });
       },
       error: () => this.error.set('auth.googleError.expired'),
     });
@@ -657,7 +663,7 @@ export class GoogleLink {
       next: (res) => {
         this.auth.signIn(res);
         this.toast.success('auth.googleLinked', { name: res.fullName.split(' ')[0] });
-        void this.router.navigateByUrl(this.auth.homeUrl(), { replaceUrl: true });
+        void this.router.navigateByUrl(GOOGLE_SIGN_IN_LANDING, { replaceUrl: true });
       },
       error: (e) => {
         this.busy.set(false);
